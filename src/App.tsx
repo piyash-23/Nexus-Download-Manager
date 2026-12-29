@@ -1,0 +1,60 @@
+import { useEffect, useState } from "react";
+import { ipc } from "./lib/ipc";
+import Sidebar from "./components/layout/Sidebar";
+import TopBar from "./components/layout/TopBar";
+import AddUrlModal from "./features/downloads/AddUrlModal";
+import CompleteModal from "./features/downloads/CompleteModal";
+import SettingsPanel from "./features/settings/SettingsPanel";
+import DetailsPanel from "./features/downloads/DetailsPanel";
+import DownloadTable from "./features/downloads/DownloadTable";
+import Placeholder from "./features/settings/Placeholder";
+import { useDownloads } from "./hooks/useDownloads";
+import type { Category, View } from "./types/download";
+
+export default function App() {
+  const { items, toggle, remove, add, notice, clearNotice, finished, dismissFinished, open, reveal } = useDownloads();
+  const [view, setView] = useState<View>("all");
+  const [category, setCategory] = useState<Category | null>(null);
+  const [query, setQuery] = useState("");
+  const [compact, setCompact] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [link, setLink] = useState("");
+  useEffect(() => {
+    const sub = ipc.onBridgeAdd((url) => { setLink(url); setAdding(true); });
+    return () => { sub.then((off) => off()); };
+  }, []);
+  const [selected, setSelected] = useState<string | null>("1");
+
+  const visible = items.filter((d) =>
+    (view === "all" || (view === "categories" ? !category || d.category === category : d.status === view)) &&
+    d.name.toLowerCase().includes(query.toLowerCase()));
+  const current = visible.find((d) => d.id === selected);
+  const page = view === "scheduler" || view === "settings";
+
+  return (
+    <div className="flex h-screen">
+      <Sidebar view={view} category={category} items={items}
+        onView={(v) => { setView(v); setCategory(null); }} onCategory={setCategory} />
+      <main className="flex min-w-0 flex-1 flex-col">
+        <TopBar query={query} compact={compact} onQuery={setQuery}
+          onCompact={() => setCompact((c) => !c)} onAdd={() => setAdding(true)} />
+        {notice && (
+          <button role="alert" onClick={clearNotice} className="bg-bad/15 px-3 py-2 text-left text-bad">{notice} (click to dismiss)</button>
+        )}
+        <div className="min-h-0 flex-1 overflow-auto">
+          {view === "settings" ? <SettingsPanel /> : page ? <Placeholder title={view} /> : (
+            <div className="min-w-[46rem]">
+              <DownloadTable items={visible} selected={selected} compact={compact}
+                onSelect={setSelected} onToggle={toggle} onRemove={remove} onOpen={open} onReveal={reveal} />
+            </div>
+          )}
+        </div>
+        {!page && current && <DetailsPanel item={current} onClose={() => setSelected(null)} />}
+      </main>
+      {finished && <CompleteModal key={finished.id} item={finished} onClose={dismissFinished}
+        onOpen={() => open(finished.path)} onReveal={() => reveal(finished.path)} />}
+      {adding && <AddUrlModal key={link} initialUrl={link} onClose={() => { setAdding(false); setLink(""); }}
+        onAdd={(u, c, h, f, m) => { add(u, c, h, f, m).then((id) => id && setSelected(id)); setView("all"); setQuery(""); }} />}
+    </div>
+  );
+}

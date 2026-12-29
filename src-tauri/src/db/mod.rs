@@ -1,0 +1,147 @@
+use std::{path::Path, sync::Mutex};
+use rusqlite::{params, Connection, OptionalExtension, Row};
+use serde::Serialize;
+use crate::error::Result;
+
+#[derive(Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Record {
+    pub id: String,
+    pub url: String,
+    pub name: String,
+    pub path: String,
+    pub size: i64,
+    pub downloaded: i64,
+    pub status: String,
+    pub content_type: Option<String>,
+    pub category: String,
+    pub sha256: Option<String>,
+    pub validator: Option<String>,
+    pub error: Option<String>,
+    pub speed: i64,
+    pub connections: usize,
+    /// Folder chosen by the user; None means Downloads/<category>.
+    pub dir: Option<String>,
+    /// yt-dlp format; None means the HTTP engine.
+    pub format: Option<String>,
+}
+
+#[derive(Clone)]
+pub struct Segment {
+    pub start: i64,
+    /// Inclusive; -1 means a plain stream without ranges.
+    pub end: i64,
+    pub done: i64,
+}
+
+pub struct Db(Mutex<Connection>);
+
+const COLS: &str = "id,url,file_name,save_path,total_size,downloaded_bytes,status,content_type,category,sha256,validator,error,save_dir,format_id";
+
+fn record(r: &Row) -> rusqlite::Result<Record> {
+    Ok(Record {
+        id: r.get(0)?, url: r.get(1)?, name: r.get(2)?, path: r.get(3)?, size: r.get(4)?,
+        downloaded: r.get(5)?, status: r.get(6)?, content_type: r.get(7)?, category: r.get(8)?,
+        sha256: r.get(9)?, validator: r.get(10)?, error: r.get(11)?, dir: r.get(12)?, format: r.get(13)?, ..Default::default()
+    })
+}
+
+impl Db {
+    pub fn get_kv(&self, key: &str) -> Result<Option<String>> {
+       Ok(self.0.lock().unwrap().query_row("SELECT value FROM settings WHERE key=?1", [key], |r| r.get(0)).optional()?)
+   }
+    pub fn set_kv(&self, key: &str, value: &str) -> Result<()> {
+        self.0.lock().unwrap().execute("INSERT OR REPLACE INTO settings VALUES(?1,?2)", [key, value])?;
+        Ok(())
+    }
+    pub fn open(path: &Path) -> Result<Self> {
+        let c = Connection::open(path)?;
+        c.execute_batch(
+            "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
+             CREATE TABLE IF NOT EXISTS downloads(
+               id TEXT PRIMARY KEY, url TEXT NOT NULL, file_name TEXT NOT NULL, save_path TEXT NOT NULL,
+               total_size INTEGER NOT NULL, downloaded_bytes INTEGER NOT NULL, status TEXT NOT NULL,
+               content_type TEXT, category TEXT NOT NULL,
+               created_at INTEGER NOT NULL DEFAULT (unixepoch()), completed_at INTEGER,
+               sha256 TEXT, validator TEXT, error TEXT);
+             CREATE TABLE IF NOT EXISTS segments(
+               id INTEGER PRIMARY KEY, download_id TEXT NOT NULL REFERENCES downloads(id) ON DELETE CASCADE,
+               start_byte INTEGER NOT NULL, end_byte INTEGER NOT NULL,
+               downloaded_bytes INTEGER NOT NULL, status TEXT NOT NULL);
+             UPDATE downloads SET status='paused' WHERE status='downloading';",
+        )?;
+        c.execute_batch("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
+        let _ = c.execute("ALTER TABLE downloads ADD COLUMN save_dir TEXT", []); // fails if already added
+        let _ = c.execute("ALTER TABLE downloads ADD COLUMN format_id TEXT", []);
+        Ok(Self(Mutex::new(c)))
+    }
+
+    pub fn save(&self, r: &Record) -> Result<()> {
+        self.0.lock().unwrap().execute(
+            &format!("INSERT INTO downloads({COLS}) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)
+              ON CONFLICT(id) DO UPDATE SET file_name=?3, save_path=?4, total_size=?5, downloaded_bytes=?6,
+              status=?7, content_type=?8, category=?9, validator=?11, error=?12,
+              completed_at=CASE WHEN ?7='completed' THEN unixepoch() END"),
+            params![r.id, r.url, r.name, r.path, r.size, r.downloaded, r.status, r.content_type,
+                r.category, r.sha256, r.validator, r.error, r.dir, r.format],
+        )?;
+        Ok(())
+    }
+
+    pub fn all(&self) -> Result<Vec<Record>> {
+        let c = self.0.lock().unwrap();
+        let mut q = c.prepare(&format!("SELECT {COLS} FROM downloads ORDER BY created_at DESC, rowid DESC"))?;
+        let rows = q.query_map([], record)?.collect::<rusqlite::Result<_>>()?;
+        Ok(rows)
+    }
+
+    pub fn get(&self, id: &str) -> Result<Option<Record>> {
+        Ok(self.all()?.into_iter().find(|r| r.id == id))
+    }
+
+    pub fn segments(&self, id: &str) -> Result<Vec<Segment>> {
+        let c = self.0.lock().unwrap();
+        let mut q = c.prepare("SELECT start_byte,end_byte,downloaded_bytes FROM segments WHERE download_id=?1 ORDER BY start_byte")?;
+        let rows = q
+            .query_map([id], |r| Ok(Segment { start: r.get(0)?, end: r.get(1)?, done: r.get(2)? }))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(rows)
+    }
+
+    /// Replaces segment states and the total progress in one transaction.
+    pub fn progress(&self, id: &str, segments: &[Segment]) -> Result<()> {
+        let mut c = self.0.lock().unwrap();
+        let tx = c.transaction()?;
+        tx.execute("DELETE FROM segments WHERE download_id=?1", [id])?;
+        for s in segments {
+            let status = if s.end >= 0 && s.done > s.end - s.start { "completed" } else { "pending" };
+            tx.execute(
+                "INSERT INTO segments(download_id,start_byte,end_byte,downloaded_bytes,status) VALUES(?1,?2,?3,?4,?5)",
+                params![id, s.start, s.end, s.done, status],
+            )?;
+        }
+        let total: i64 = segments.iter().map(|s| s.done).sum();
+        tx.execute("UPDATE downloads SET downloaded_bytes=?2 WHERE id=?1", params![id, total])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn default_dir(&self) -> Result<Option<String>> {
+        let c = self.0.lock().unwrap();
+        Ok(c.query_row("SELECT value FROM settings WHERE key='default_dir'", [], |r| r.get(0)).optional()?)
+    }
+
+    pub fn set_default_dir(&self, dir: Option<&str>) -> Result<()> {
+        let c = self.0.lock().unwrap();
+        match dir {
+            Some(d) => c.execute("INSERT OR REPLACE INTO settings VALUES('default_dir',?1)", [d])?,
+            None => c.execute("DELETE FROM settings WHERE key='default_dir'", [])?,
+        };
+        Ok(())
+    }
+
+    pub fn delete(&self, id: &str) -> Result<()> {
+        self.0.lock().unwrap().execute("DELETE FROM downloads WHERE id=?1", [id])?;
+        Ok(())
+    }
+}

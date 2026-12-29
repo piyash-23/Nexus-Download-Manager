@@ -1,0 +1,62 @@
+mod bridge;
+mod commands;
+mod db;
+mod engine;
+mod error;
+mod queue;
+mod state;
+mod utils;
+mod extras;
+
+use tauri::Manager;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+     .plugin(tauri_plugin_single_instance::init(|app, _, _| extras::show(app)))
+       .plugin(tauri_plugin_notification::init())
+       .plugin(tauri_plugin_clipboard_manager::init())
+       .on_window_event(|w, e| if let tauri::WindowEvent::CloseRequested { api, .. } = e {
+           api.prevent_close();
+           let _ = w.hide();
+        })
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let data = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data)?;
+            let root = app.path().download_dir()?;
+            std::fs::create_dir_all(&root)?;
+            app.manage(state::AppState::new(&data.join("nexus.db"), root)?);
+            queue::pump(app.handle());
+            bridge::start(app.handle().clone(), &data)?;
+            extras::setup(app)?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::start_download,
+            commands::pause_download,
+            commands::resume_download,
+            commands::delete_download,
+            commands::get_downloads_history,
+            bridge::get_bridge_token,
+             extras::get_prefs,
+           extras::set_prefs,
+            commands::open_file,
+            commands::open_folder,
+            commands::get_default_folder,
+            commands::set_default_folder,
+            engine::media::fetch_media_info,
+            engine::media::start_media_download,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building Nexus Downloader")
+        .run(|app, event| {
+             #[cfg(target_os = "macos")]
+           if let tauri::RunEvent::Reopen { .. } = event { extras::show(app); }
+            if let tauri::RunEvent::Exit = event {
+                let pids = app.state::<state::AppState>().pids.lock().unwrap().clone();
+                pids.into_iter().for_each(engine::media::kill_tree);
+            }
+        });
+}
