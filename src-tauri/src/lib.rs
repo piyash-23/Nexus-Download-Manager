@@ -13,6 +13,8 @@ mod request_context;
 use tauri::Manager;
 mod filename;
 mod naming;
+mod dependencies;
+mod dependency_commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -52,6 +54,9 @@ pub fn run() {
             commands::set_default_folder,
             engine::media::fetch_media_info,
             engine::media::start_media_download,
+            dependency_commands::get_dependency_status,
+dependency_commands::install_dependencies,
+dependency_commands::update_dependencies,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Nexus Downloader")

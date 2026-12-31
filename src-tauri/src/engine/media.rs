@@ -153,12 +153,30 @@ fn tier(width: u64, height: u64) -> u64 {
 }
 
 #[tauri::command]
-pub async fn fetch_media_info(url: String) -> Result<Option<MediaInfo>> {
+pub async fn fetch_media_info(
+    app: AppHandle,
+    url: String,
+) -> Result<Option<MediaInfo>> {
     if !is_media_site(&url) {
         return Ok(None);
     }
-    let ytdlp = find("yt-dlp")?;
-    find("ffmpeg")?;
+
+    let tools = crate::dependencies::ensure_dependencies(&app).await?;
+
+    let ytdlp = tools.ytdlp;
+    let ffmpeg = tools.ffmpeg;
+    let deno = tools.deno;
+
+    let mut cmd = command(&ytdlp);
+
+    cmd.arg("--ffmpeg-location")
+    .arg(ffmpeg.parent().unwrap());
+
+cmd.arg("--js-runtimes")
+    .arg(format!("deno:{}", deno.display()));
+
+    cmd.args(crate::request_context::ytdlp_args(&url))
+        .args(["-J", "--", &url]);
     let mut cmd = command(&ytdlp);
     cmd.args(crate::request_context::ytdlp_args(&url)).args(["-J", "--", &url]);
     let out = tokio::time::timeout(Duration::from_secs(60), cmd.output())
@@ -269,7 +287,11 @@ fn forward(source: impl AsyncRead + Unpin + Send + 'static, tx: mpsc::Sender<Str
 /// Same contract as the HTTP engine: Ok(true) completed, Ok(false) stopped.
 pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -> Result<bool> {
     let state = app.state::<AppState>();
-    let (ytdlp, ffmpeg) = (find("yt-dlp")?, find("ffmpeg")?);
+    let tools = crate::dependencies::ensure_dependencies(app).await?;
+
+let ytdlp = tools.ytdlp;
+let ffmpeg = tools.ffmpeg;
+let deno = tools.deno;
     let format = rec.format.clone().unwrap_or_default();
     let out = crate::extras::folder(&state, rec);
     let prefs = crate::extras::load(&state.db);
@@ -277,12 +299,16 @@ pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -
     std::fs::create_dir_all(&out)?;
 
     let mut cmd = command(&ytdlp);
+    cmd.arg("--js-runtimes")
+    .arg(format!("deno:{}", deno.display()));
     cmd.args(["--newline", "--progress", "--no-simulate", "--windows-filenames",
         "--progress-template", "download:NX|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(info.format_id)s",
         "--print", "after_move:NXFILE|%(filepath)s"]);
     let ffmpeg_dir = ffmpeg.parent().unwrap_or(&ffmpeg);
     cmd.arg("--ffmpeg-location").arg(ffmpeg_dir).arg("-P").arg(&out)
         .arg("-P").arg(format!("temp:{}", temp.display()));
+        cmd.arg("--js-runtimes")
+    .arg(format!("deno:{}", deno.display()));
     if prefs.speed_limit_kbps > 0 {
         cmd.arg("--limit-rate").arg(format!("{}K", prefs.speed_limit_kbps));
     }

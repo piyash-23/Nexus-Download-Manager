@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback ,useEffect, useState } from "react";
 import { ipc } from "./lib/ipc";
 import Sidebar from "./components/layout/Sidebar";
 import TopBar from "./components/layout/TopBar";
@@ -10,8 +10,9 @@ import DownloadTable from "./features/downloads/DownloadTable";
 import Placeholder from "./features/settings/Placeholder";
 import { useDownloads } from "./hooks/useDownloads";
 import type { Category, View } from "./types/download";
+import DependencySetup from "./components/DependencySetup";
 
-export default function App() {
+ function MainApp() {
   const { items, toggle, remove, add, notice, clearNotice, finished, dismissFinished, open, reveal } = useDownloads();
   const [view, setView] = useState<View>("all");
   const [category, setCategory] = useState<Category | null>(null);
@@ -58,4 +59,18 @@ export default function App() {
         onAdd={(u, c, h, f, m) => { add(u, c, h, f, m).then((id) => id && setSelected(id)); setView("all"); setQuery(""); }} />}
     </div>
   );
+}
+
+export default function App() {
+  const [ready, setReady] = useState(false);
+
+  const onReady = useCallback(() => {
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    return <DependencySetup onReady={onReady} />;
+  }
+
+  return <MainApp />;
 }
