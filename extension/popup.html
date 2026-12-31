@@ -2,10 +2,13 @@
 <meta charset="utf-8">
 <style>
   :root { color-scheme: light dark; }
-  body { width: 260px; font: 13px system-ui, sans-serif; margin: 12px; }
+  body { width: 300px; font: 13px system-ui, sans-serif; margin: 12px; }
   input, button { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px; }
+  #list button { text-align: left; overflow-wrap: anywhere; }
 </style>
-<button id="send">Send this page to Nexus</button>
+<button id="send">Send this page's video</button>
+<button id="scan">Scan page</button>
 <input id="token" type="password" placeholder="Paste token from Nexus Settings">
 <p id="status" role="status"></p>
+<div id="list"></div>
 <script src="popup.js"></script>
