@@ -31,9 +31,7 @@ function read(el) {
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === "inspect") reply(target ? read(target) : []);
   if (msg.type === "title") {
-    const media = target?.closest?.("video, audio");
-    reply(media?.title || media?.getAttribute("aria-label")
-      || document.querySelector('meta[property="og:title"]')?.content || document.title || null);
+    reply(NexusClassify.title(document, target?.closest?.("video, audio")));
   }
   if (msg.type === "saveBlob") {
     // A MediaSource stream makes fetch fail, which is reported as not extractable.

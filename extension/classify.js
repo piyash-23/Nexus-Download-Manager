@@ -57,5 +57,18 @@ const NexusClassify = (() => {
     return { ext: mime.split("/")[1].replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "").slice(0, 5) };
   }
 
-  return { data, GROUPS: Object.keys(GROUPS), parse, key, category, isPage: (u) => PAGE.test(extension(u.pathname)) };
+  const GENERIC = /^((youtube )?(video|media)? ?player|watch|video|player|index|master|playlist|stream)$/i;
+
+  /** Best real title for a video element, or null. */
+  function title(doc, el) {
+    const meta = (q) => doc.querySelector(q)?.content;
+    const own = (name) => el?.getAttribute?.(name);
+    return [own("aria-label"), own("title"), own("data-title"),
+      el?.closest?.("[data-title]")?.getAttribute("data-title"),
+      meta('meta[property="og:title"]'), meta('meta[name="twitter:title"]'), doc.title]
+      .map((t) => t?.replace(/\s+/g, " ").replace(/(\.(mp4|mkv|ts))?\.(m3u8|mpd)$/i, "").trim())
+      .find((t) => t && !GENERIC.test(t)) ?? null;
+  }
+
+  return { title, data, GROUPS: Object.keys(GROUPS), parse, key, category, isPage: (u) => PAGE.test(extension(u.pathname)) };
 })();

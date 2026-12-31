@@ -40,8 +40,7 @@
     send.onclick = async (e) => {
       if (!e.isTrusted) return; // page scripts cannot trigger a download
       send.textContent = "Sending";
-      const title = video.title || video.getAttribute("aria-label")
-        || document.querySelector('meta[property="og:title"]')?.content || document.title;
+      const title = NexusClassify.title(document, video);
       const result = await chrome.runtime.sendMessage({ type: "overlaySend", src: video.currentSrc, title })
         .catch(() => "Reload the page");
       send.textContent = result === "Sent" ? "Sent to Nexus" : result;

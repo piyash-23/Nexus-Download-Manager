@@ -138,7 +138,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     }
     const target = await overlayTarget(msg.src, sender.tab.url, sender.tab.id);
     if (!target) return reply("No stream found. Play the video first");
-    reply(await send({ ...target, referrer: sender.url, title: String(msg.title ?? "").slice(0, 200) }));
+    reply(await send({ ...target, referrer: sender.url, title: String(msg.title ?? "").slice(0, 200) || null }));
   })().catch(() => reply("Could not send"));
   return true;
 });

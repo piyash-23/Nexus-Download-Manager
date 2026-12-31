@@ -39,13 +39,51 @@ pub fn is_media_site(url: &str) -> bool {
         && (path.ends_with(".m3u8") || path.ends_with(".mpd")
            || SITES.iter().any(|s| host == *s || host.ends_with(&format!(".{s}"))))
 }
+#[cfg(windows)]
+fn winget_paths(paths: &mut Vec<PathBuf>) {
+    let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) else {
+        return;
+    };
 
+    let links = local.join(r"Microsoft\WinGet\Links");
+    if links.is_dir() {
+        paths.push(links);
+    }
+
+    let pkg_root = local.join(r"Microsoft\WinGet\Packages");
+    let Ok(entries) = std::fs::read_dir(pkg_root) else {
+        return;
+    };
+
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        if !(name.starts_with("yt-dlp.") || name.contains("ffmpeg") || name.starts_with("denoland.deno")) {
+            continue;
+        }
+
+        paths.push(entry.path());
+
+        if let Ok(subs) = std::fs::read_dir(entry.path()) {
+            for sub in subs.flatten() {
+                if sub.path().is_dir() {
+                    paths.push(sub.path());
+                    let bin = sub.path().join("bin");
+                    if bin.is_dir() {
+                        paths.push(bin);
+                    }
+                }
+            }
+        }
+    }
+}
 
 fn search_paths() -> Vec<PathBuf> {
     let mut paths: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).collect())
         .unwrap_or_default();
     paths.extend(EXTRA_PATHS.map(PathBuf::from));
+    #[cfg(windows)]
+    winget_paths(&mut paths);
     // Bundled sidecars sit beside the app and win over system installs.
     if let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)) {
         paths.insert(0, dir);
@@ -241,9 +279,9 @@ pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -
     let mut cmd = command(&ytdlp);
     cmd.args(["--newline", "--progress", "--no-simulate", "--windows-filenames",
         "--progress-template", "download:NX|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(info.format_id)s",
-        "--print", "after_move:NXFILE|%(filepath)s",
-        "-o", "%(title).150B [%(format_id)s].%(ext)s"]);
-    cmd.arg("--ffmpeg-location").arg(&ffmpeg).arg("-P").arg(&out)
+        "--print", "after_move:NXFILE|%(filepath)s"]);
+    let ffmpeg_dir = ffmpeg.parent().unwrap_or(&ffmpeg);
+    cmd.arg("--ffmpeg-location").arg(ffmpeg_dir).arg("-P").arg(&out)
         .arg("-P").arg(format!("temp:{}", temp.display()));
     if prefs.speed_limit_kbps > 0 {
         cmd.arg("--limit-rate").arg(format!("{}K", prefs.speed_limit_kbps));
@@ -261,8 +299,10 @@ pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -
         };
         cmd.args(["-f", &selector, "--merge-output-format", "mp4", "--remux-video", "mp4"]);
     }
-    cmd.args(crate::request_context::ytdlp_args(&rec.url)).arg(crate::filename::template(&rec.name, &out, if format == "mp3" { "mp3" } else { "mp4" }));
-    cmd.arg("--").arg(&rec.url);
+    let out_tmpl = crate::filename::template(&rec.name, &out, if format == "mp3" { "mp3" } else { "mp4" });
+    cmd.args(crate::request_context::ytdlp_args(&rec.url))
+        .args(["-o", &out_tmpl])
+        .arg("--").arg(&rec.url);
 
     let mut child = cmd.spawn()?;
     let pid = child.id().unwrap_or(0);

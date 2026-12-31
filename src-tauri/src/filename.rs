@@ -2,8 +2,9 @@
 use reqwest::Url;
 use crate::{request_context, utils::paths};
 
-const GENERIC: [&str; 18] = ["video", "videos", "stream", "playlist", "chunk", "index", "master", "manifest",
-    "download", "file", "media", "movie", "audio", "play", "source", "output", "videoplayback", "get"];
+const GENERIC: [&str; 21] = ["video", "videos", "stream", "playlist", "chunk", "index", "master", "manifest",
+    "download", "file", "media", "movie", "audio", "play", "source", "output", "videoplayback", "get",
+    "watch", "player", "video player"];
 const MEDIA: [&str; 8] = ["mp4", "mkv", "webm", "mov", "avi", "m4v", "mp3", "m4a"];
 
 /// Generic words, plain numbers and hashes carry no meaning.
@@ -45,6 +46,12 @@ pub fn fallback(url: &Url) -> String {
 /// yt-dlp's title, unless it is just the manifest or file name.
 pub fn media_title(found: Option<&str>, url: &str) -> String {
     let parsed = Url::parse(url).ok();
+    // For a bare manifest, yt-dlp's title is only the file name, so the page title wins.
+    let stream = parsed.as_ref().is_some_and(|u| {
+        let path = u.path().to_ascii_lowercase();
+        path.ends_with(".m3u8") || path.ends_with(".mpd")
+    });
+    let found = found.filter(|t| !stream || parsed.as_ref().and_then(request_context::title).is_none() && !t.is_empty());
     match found.filter(|t| !is_generic(t)) {
         Some(t) => t.to_string(),
         None => parsed.as_ref().and_then(request_context::title).filter(|t| !is_generic(t))
@@ -56,7 +63,7 @@ pub fn media_title(found: Option<&str>, url: &str) -> String {
 /// Output template from the confirmed title, which is also what SQLite holds.
 /// Numbered if taken, because yt-dlp would otherwise skip an existing file.
 pub fn template(title: &str, dir: &std::path::Path, ext: &str) -> String {
-    let base = paths::sanitize(title);
+    let base = crate::naming::sanitize_title(title);
     let name = (0..1000)
         .map(|n| if n == 0 { base.clone() } else { format!("{base} ({n})") })
         .find(|name| !dir.join(format!("{name}.{ext}")).exists())

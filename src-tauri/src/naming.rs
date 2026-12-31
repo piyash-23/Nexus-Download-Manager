@@ -1,106 +1,70 @@
-use std::path::Path;
+use reqwest::Url;
+use crate::{filename::is_generic, utils::paths};
 
-const GENERIC_STEMS: &[&str] = &[
-    "index", "master", "playlist", "chunk", "segment", "video", "stream", "manifest",
-];
+const JUNK: [&str; 5] = [".m3u8", ".mpd", ".part", ".ytdl", ".tmp"];
+const CONTAINERS: [&str; 7] = [".mp4", ".mkv", ".ts", ".webm", ".m4a", ".mp3", ".mov"];
 
-pub fn sanitize_title(raw: &str) -> String {
-    let cleaned: String = raw
-        .chars()
-        .map(|c| match c {
-            '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*' => ' ',
-            c if c.is_control() => ' ',
-            c => c,
-        })
-        .collect();
-
-    let collapsed = cleaned
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .trim_matches(|c| c == '.' || c == ' ')
-        .to_string();
-
-    if collapsed.is_empty() {
-        "video".to_string()
-    } else {
-        collapsed.chars().take(140).collect()
-    }
+fn strip_one<'a>(name: &'a str, list: &[&str]) -> Option<&'a str> {
+    let lower = name.to_ascii_lowercase(); // same byte length, so slicing is safe
+    list.iter().find(|s| lower.ends_with(*s)).map(|s| &name[..name.len() - s.len()])
 }
 
-pub fn resolve_media_filename(
-    preferred_title: Option<&str>,
-    content_disposition_name: Option<&str>,
-    source_url: &str,
-    target_ext: &str, // e.g., "mp4" or "mkv"
-) -> String {
-    let ext = target_ext
-        .trim()
-        .trim_start_matches('.')
-        .to_lowercase();
-    let final_ext = if ext.is_empty() || ext == "m3u8" || ext == "mpd" {
-        "mp4".to_string()
-    } else {
-        ext
-    };
-
-    // 1. Preferred title (yt-dlp / og:title / pageTitle)
-    if let Some(title) = preferred_title {
-       let stem = strip_manifest_suffixes(sanitize_title(title));
-        if !stem.is_empty() && !is_generic_stem(&stem) {
-            return format!("{stem}.{final_ext}");
+/// Removes manifest and temp suffixes, including "x.mp4.m3u8" -> "x".
+pub fn strip_manifest_suffixes(name: &str) -> String {
+    let mut current = name.trim();
+    let mut manifest = false;
+    while let Some(rest) = strip_one(current, &JUNK) {
+        current = rest;
+        manifest = true;
+    }
+    if manifest {
+        while let Some(rest) = strip_one(current, &CONTAINERS) {
+            current = rest;
         }
     }
-
-    // 2. Content-Disposition filename
-    if let Some(cd) = content_disposition_name {
-        let p = Path::new(cd);
-        if let Some(stem_os) = p.file_stem().and_then(|s| s.to_str()) {
-            let stem = strip_manifest_suffixes(sanitize_title(stem_os));
-            if !stem.is_empty() && !is_generic_stem(&stem) {
-                return format!("{stem}.{final_ext}");
-            }
-        }
-    }
-
-    // 3. Fallback to URL stem if not generic
-    let clean_url = source_url.split('?').next().unwrap_or(source_url);
-    if let Some(stem_os) = Path::new(clean_url).file_stem().and_then(|s| s.to_str()) {
-       let stem = strip_manifest_suffixes(sanitize_title(stem_os));
-        if !stem.is_empty() && !is_generic_stem(&stem) {
-            return format!("{stem}.{final_ext}");
-        }
-    }
-
-    format!("video_download.{final_ext}")
+    current.to_string()
 }
 
-fn strip_manifest_suffixes(mut name: String) -> String {
-    loop {
-        let lower = name.to_lowercase();
-        let mut changed = false;
-        for suffix in [
-            ".mp4.m3u8", ".mkv.m3u8", ".ts.m3u8", ".m3u8",
-            ".mp4.mpd", ".mkv.mpd", ".mpd",
-            ".part", ".ytdl", ".temp", ".tmp",
-            ".mp4", ".mkv", ".webm",
-        ] {
-            if lower.ends_with(suffix) {
-                let new_len = name.len() - suffix.len();
-                name.truncate(new_len);
-                name = name.trim_end_matches(|c| c == '.' || c == ' ' || c == '_' || c == '-').to_string();
-                changed = true;
-                break;
-            }
-        }
-        if !changed {
-            break;
-        }
-    }
-    name
+pub fn sanitize_title(title: &str) -> String {
+    let words = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    paths::sanitize(&strip_manifest_suffixes(&words))
 }
 
-fn is_generic_stem(stem: &str) -> bool {
-    let s = stem.to_lowercase();
-    GENERIC_STEMS.iter().any(|g| s == *g || s.starts_with(&format!("{g}_")) || s.starts_with(&format!("{g}-")))
+fn stem(candidate: &str) -> Option<String> {
+    let clean = strip_manifest_suffixes(candidate);
+    let bare = strip_one(&clean, &CONTAINERS).unwrap_or(&clean).trim();
+    (!is_generic(bare)).then(|| sanitize_title(bare))
+}
+
+/// Priority: confirmed title, Content-Disposition, URL name, "video".
+pub fn resolve_media_filename(preferred_title: Option<&str>, content_disposition_name: Option<&str>,
+    source_url: &str, target_ext: &str) -> String {
+    let from_url = Url::parse(source_url).ok().and_then(|u| {
+        let last = u.path_segments()?.last()?;
+        Some(percent_encoding::percent_decode_str(last).decode_utf8_lossy().into_owned())
+    });
+    let base = preferred_title.and_then(stem)
+        .or_else(|| content_disposition_name.and_then(stem))
+        .or_else(|| from_url.as_deref().and_then(stem))
+        .unwrap_or_else(|| "video".to_string());
+    format!("{base}.{target_ext}")
+}
+
+pub fn is_manifest_type(content_type: Option<&str>) -> bool {
+    content_type.is_some_and(|t| t.contains("mpegurl") || t == "application/dash+xml")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn suffixes_and_priority() {
+        assert_eq!(strip_manifest_suffixes("Film.MP4.m3u8"), "Film");
+        assert_eq!(strip_manifest_suffixes("a.mkv.m3u8.part"), "a");
+        assert_eq!(strip_manifest_suffixes("Keep.mp4"), "Keep.mp4");
+        let url = "https://c.test/hls/master.mp4.m3u8";
+        assert_eq!(resolve_media_filename(Some("My Film"), None, url, "mp4"), "My Film.mp4");
+        assert_eq!(resolve_media_filename(Some("index"), None, url, "mkv"), "video.mkv");
+    }
 }
