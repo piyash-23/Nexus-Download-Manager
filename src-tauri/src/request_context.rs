@@ -26,6 +26,35 @@ pub fn headers(referrer: Option<&str>, user_agent: Option<&str>, authorization: 
     map
 }
 
+static TITLES: LazyLock<Mutex<HashMap<String, String>>> = LazyLock::new(Default::default);
+
+pub fn set_title(url: &Url, title: &str) {
+    let title: String = title.trim().chars().take(150).collect();
+    if !title.is_empty() {
+        let mut titles = TITLES.lock().unwrap();
+        if titles.len() >= LIMIT {
+            titles.clear();
+        }
+        titles.insert(url.to_string(), title);
+    }
+}
+
+pub fn title(url: &Url) -> Option<String> {
+    TITLES.lock().unwrap().get(url.as_str()).cloned()
+}
+
+/// Only Referer and User-Agent: secrets would be visible in the process list.
+pub fn ytdlp_args(url: &str) -> Vec<String> {
+    let Ok(url) = Url::parse(url) else { return Vec::new() };
+    let store = STORE.lock().unwrap();
+    let Some((headers, _)) = store.get(url.as_str()).filter(|(_, at)| at.elapsed() < TTL) else { return Vec::new() };
+    [(REFERER, "--referer"), (USER_AGENT, "--user-agent")]
+        .into_iter()
+        .filter_map(|(name, flag)| Some([flag.to_string(), headers.get(name)?.to_str().ok()?.to_string()]))
+        .flatten()
+        .collect()
+}
+
 pub fn remember(url: &Url, headers: HeaderMap) {
     let mut store = STORE.lock().unwrap();
     store.retain(|_, (_, at)| at.elapsed() < TTL);

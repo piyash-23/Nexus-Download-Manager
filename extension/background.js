@@ -13,6 +13,19 @@ const mediaSite = (u) => {
 // Keeps the token out of reach of content scripts.
 chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" });
 
+/** data: stays in the browser. blob: is only readable by its page. */
+async function local(url, tabId, frameId, title) {
+  if (url.startsWith("data:")) {
+    const { ext, error } = NexusClassify.data(url);
+    if (error) return error;
+    const name = (title ?? "").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/^[. ]+|[. ]+$/g, "").slice(0, 80) || "nexus-data";
+    await chrome.downloads.download({ url, filename: `${name}.${ext}` });
+    return "Saved by the browser";
+  }
+  const saved = await chrome.tabs.sendMessage(tabId, { type: "saveBlob", url, name: title }, { frameId }).catch(() => null);
+  return saved ? "Saved by the browser" : "This is a protected or streaming blob: and cannot be saved";
+}
+
 async function send(item) {
   if (!web(item.url)) return "No downloadable http link here";
   if (item.kind === "page" && !mediaSite(item.url)) return "This is a web page, not a file. Use Scan page";
@@ -25,6 +38,7 @@ async function send(item) {
         url: item.url, kind: item.kind,
         referrer: web(item.referrer) && item.referrer.length <= 8192 ? item.referrer : null,
         filename: item.filename ?? null,
+        title: item.title ?? null,
         v: 2, userAgent: navigator.userAgent, userInitiated: !item.auto,
       }),
     });
@@ -76,7 +90,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     return;
   }
   const found = await chrome.tabs.sendMessage(tab.id, { type: "inspect" }, { frameId: info.frameId ?? 0 }).catch(() => []);
-  report(await send(choose(info.menuItemId, info, found)));
+  const frameId = info.frameId ?? 0;
+  const title = (await chrome.tabs.sendMessage(tab.id, { type: "title" }, { frameId }).catch(() => null)) ?? tab.title;
+  const raw = info.menuItemId === "link" ? info.linkUrl : info.srcUrl;
+  // A supported site's player uses blob:, so its page URL is sent instead.
+  if (/^(data|blob):/.test(raw ?? "") && !(raw.startsWith("blob:") && mediaSite(info.pageUrl))) {
+    return report(await local(raw, tab.id, frameId, title));
+  }
+  report(await send({ ...choose(info.menuItemId, info, found), title }));
 });
 
 // Runs here because the popup closes as soon as the app takes focus.

@@ -11,6 +11,7 @@ mod classifier;
 mod inspector;
 mod request_context;
 use tauri::Manager;
+mod filename;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

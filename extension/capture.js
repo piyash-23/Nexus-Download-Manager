@@ -2,7 +2,7 @@
 const TTL = 30 * 60_000, PER_TAB = 100, MAX_TABS = 30, GAP = 10_000;
 let chain = Promise.resolve();
 const later = (task) => (chain = chain.then(task).catch(() => {}));
-const settings = () => chrome.storage.local.get({ mode: "ask", ignore: [] });
+const settings = () => chrome.storage.local.get({ mode: "ask", ignore: [], hidden: [], network: true, page: true });
 
 function ignored(url, list) {
   try {
@@ -17,14 +17,16 @@ const allowed = async (url) => {
 
 const collect = (tabId, pageUrl, found) => later(async () => {
   if (!(await allowed(pageUrl))) return;
+  const { hidden } = await settings();
   const { tabs = {} } = await chrome.storage.session.get("tabs");
   const now = Date.now();
   const list = new Map((tabs[tabId] ?? []).filter((e) => now - e.at < TTL).map((e) => [e.id, e]));
   for (const item of found.slice(0, PER_TAB)) {
     const url = NexusClassify.parse(item.url);
-    if (!url) continue;
+    if (!url || hidden.includes(item.category)) continue;
     const id = NexusClassify.key(url);
-    list.set(id, { url: url.href, category: item.category, filename: item.filename ?? null, method: item.method, id, at: now });
+    const known = Object.fromEntries(Object.entries(item).filter(([k, v]) => ["category", "filename", "method", "mime", "size"].includes(k) && v));
+    list.set(id, { ...list.get(id), ...known, url: url.href, id, at: now });
   }
   delete tabs[tabId]; // re-insert as most recent
   tabs[tabId] = [...list.values()].slice(-PER_TAB);
@@ -46,7 +48,7 @@ const autoSend = (item) => later(async () => {
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!sender.tab || sender.frameId !== 0) return;
   if (msg.type === "config") {
-    allowed(sender.tab.url ?? sender.url).then((mode) => reply({ enabled: !!mode }));
+    Promise.all([allowed(sender.tab.url ?? sender.url), settings()]).then(([mode, s]) => reply({ enabled: !!mode && s.page }));
     return true;
   }
   if (msg.type === "found") collect(sender.tab.id, sender.url, msg.items);
@@ -59,7 +61,7 @@ chrome.tabs.onRemoved.addListener((tabId) => later(async () => {
 }));
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || (!changes.mode && !changes.ignore)) return;
+  if (area !== "local" || !["mode", "ignore", "hidden", "page", "network"].some((k) => k in changes)) return;
   later(async () => {
     await chrome.storage.session.set({ tabs: {} });
     for (const tab of await chrome.tabs.query({})) {

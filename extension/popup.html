@@ -1,21 +1,35 @@
 <!doctype html>
 <meta charset="utf-8">
 <style>
-  :root { color-scheme: light dark; }
-  body { width: 320px; font: 13px system-ui, sans-serif; margin: 12px; }
-  input:not([type=checkbox]), button { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px; }
-  #list { max-height: 260px; overflow-y: auto; }
-  summary { margin-top: 8px; font-weight: 600; cursor: pointer; }
-  label { display: flex; gap: 6px; padding: 2px 0; overflow-wrap: anywhere; }
+  :root { color-scheme: dark; }
+  body { width: 380px; margin: 0; padding: 12px; font: 13px "Segoe UI", system-ui, sans-serif; background: #12161d; color: #e6ebf2; }
+  button, select, textarea, input:not([type=checkbox]) { box-sizing: border-box; background: #191f29; color: inherit; border: 1px solid #2a3342; border-radius: 4px; padding: 5px 8px; }
+  button { cursor: pointer; } button:disabled { opacity: .4; }
+  .wide, textarea, #token { width: 100%; margin-top: 8px; }
+  .primary { background: #3d8bfd; color: #12161d; font-weight: 600; }
+  header, .bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  #filters { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  #filters [aria-pressed=true], #connection.ok { color: #3d8bfd; border-color: #3d8bfd; }
+  #list { max-height: 250px; overflow-y: auto; }
+  .row { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #2a3342; overflow-wrap: anywhere; }
+  .meta, #status { color: #8c98ab; font-size: 12px; }
 </style>
-<button id="send">Send this page's video</button>
-<button id="scan">Scan page</button>
-<button id="detected">Detected on this tab</button>
-<label>Capture <select id="mode"><option value="ask">Ask</option><option value="auto">Auto-send downloads</option><option value="off">Off</option></select></label>
-<textarea id="ignore" rows="2" style="width:100%" placeholder="Ignored domains, one per line"></textarea>
+<header><strong>Smart Capture</strong><button id="connection">Checking</button></header>
+<div class="bar"><button id="scan" class="wide">Scan page</button><button id="send" class="wide">Send page video</button></div>
 <p id="status" role="status"></p>
+<div id="filters"></div>
+<label><input id="all" type="checkbox"> Select all shown</label>
 <div id="list"></div>
-<button id="selected" disabled>Send selected</button>
-<input id="token" type="password" placeholder="Paste token from Nexus Settings">
+<button id="selected" class="wide primary" disabled>Download selected</button>
+<details id="settings">
+  <summary>Settings</summary>
+  <div class="bar"><span>Interception</span><select id="mode"><option value="ask">Ask</option><option value="auto">Auto-send downloads</option><option value="off">Off</option></select></div>
+  <label><input id="page" type="checkbox"> Detect media on pages</label><br>
+  <label><input id="network" type="checkbox"> Watch network and downloads</label>
+  <p>Capture these types</p>
+  <div id="types"></div>
+  <textarea id="ignore" rows="2" placeholder="Ignored domains, one per line"></textarea>
+  <input id="token" type="password" placeholder="Paste token from Nexus Settings">
+</details>
 <script src="classify.js"></script>
 <script src="popup.js"></script>

@@ -6,11 +6,7 @@ pub const CATEGORIES: [&str; 5] = ["Programs", "Video", "Music", "Documents", "C
 
 /// Content-Disposition, then URL basename, then an extension from Content-Type.
 pub fn file_name(headers: &HeaderMap, url: &Url, content_type: Option<&str>) -> String {
-    let raw = from_disposition(headers).unwrap_or_else(|| {
-        // Path segments never include the query string.
-        let last = url.path_segments().and_then(|s| s.last()).unwrap_or("");
-        decode(last)
-    });
+    let raw = from_disposition(headers).unwrap_or_else(|| crate::filename::fallback(url));
     let name = sanitize(&raw);
     let Some(wanted) = content_type.and_then(extension_for) else { return name };
     let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, ""));

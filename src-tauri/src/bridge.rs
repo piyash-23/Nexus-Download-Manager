@@ -27,6 +27,8 @@ struct Add {
     authorization: Option<String>,
     #[serde(default)]
     cookie: Option<String>,
+    #[serde(default)]
+    title: Option<String>,
 }
 
 type Refusal = (u16, &'static str);
@@ -74,6 +76,9 @@ fn accept(app: &AppHandle, token: &str, request: &mut Request) -> std::result::R
     if header("Authorization") != Some(format!("Bearer {token}")) {
         return Err((401, "Wrong token"));
     }
+    if *request.method() == Method::Get && request.url() == "/ping" {
+        return Ok(()); // status check, no side effects
+    }
     if *request.method() != Method::Post || request.url() != "/add" {
         return Err((404, "Unknown endpoint"));
     }
@@ -89,6 +94,9 @@ fn accept(app: &AppHandle, token: &str, request: &mut Request) -> std::result::R
     let referrer = add.referrer.as_deref().filter(|r| classifier::check_url(r).is_ok());
     request_context::remember(&url, request_context::headers(referrer, add.user_agent.as_deref(),
         add.authorization.as_deref(), add.cookie.as_deref(), add.user_initiated));
+    if let Some(title) = &add.title {
+        request_context::set_title(&url, title);
+    }
     // Media pages are HTML on purpose; yt-dlp handles them.
     if media::is_media_site(url.as_str()) {
         if add.kind.as_deref() == Some("image") {

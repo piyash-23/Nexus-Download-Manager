@@ -2,7 +2,7 @@
 const NexusClassify = (() => {
   const GROUPS = {
     Images: "jpg jpeg png gif webp avif bmp svg tif tiff ico heic",
-    Videos: "mp4 mkv webm mov avi m4v flv wmv 3gp mpg mpeg",
+    Videos: "m3u8 mpd mp4 mkv webm mov avi m4v flv wmv 3gp mpg mpeg",
     Audio: "mp3 m4a aac flac ogg opus wav wma",
     Documents: "pdf doc docx xls xlsx ppt pptx txt csv rtf odt ods odp epub",
     Archives: "zip 7z rar gz tgz xz bz2 tar zst",
@@ -42,5 +42,20 @@ const NexusClassify = (() => {
     return null;
   }
 
-  return { GROUPS: Object.keys(GROUPS), parse, key, category, isPage: (u) => PAGE.test(extension(u.pathname)) };
+  const DATA_LIMIT = 10 * 1024 * 1024;
+  const DATA_TYPES = /^(image\/(png|jpeg|gif|webp|avif|bmp)|(audio|video)\/[\w.+-]+|application\/(pdf|zip))$/;
+
+  /** Validates a data: URL before the browser saves it. */
+  function data(url) {
+    const comma = url.indexOf(",");
+    const head = /^data:([^;,]*)((?:;[^;,]*)*)$/i.exec(url.slice(0, comma));
+    if (comma < 0 || !head) return { error: "This data: link is malformed" };
+    const mime = head[1].toLowerCase();
+    if (!DATA_TYPES.test(mime)) return { error: "This data: type is not allowed" };
+    const length = url.length - comma - 1;
+    if ((/;base64/i.test(head[2]) ? length * 0.75 : length) > DATA_LIMIT) return { error: "data: content is over 10 MB" };
+    return { ext: mime.split("/")[1].replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "").slice(0, 5) };
+  }
+
+  return { data, GROUPS: Object.keys(GROUPS), parse, key, category, isPage: (u) => PAGE.test(extension(u.pathname)) };
 })();

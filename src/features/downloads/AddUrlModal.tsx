@@ -22,6 +22,8 @@ export default function AddUrlModal({ initialUrl, onClose, onAdd }: Props) {
   const [sha, setSha] = useState("");
   const [dir, setDir] = useState("");
   const [format, setFormat] = useState("");
+  const [name, setName] = useState<string | null>(null);
+  const [tag, setTag] = useState(() => localStorage.getItem("nameResolution") === "1");
   const [probe, setProbe] = useState<{ url: string; info: MediaInfo | null; error: string }>({ url: "", info: null, error: "" });
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal(); }, []);
 
@@ -32,6 +34,7 @@ export default function AddUrlModal({ initialUrl, onClose, onAdd }: Props) {
     const done = (info: MediaInfo | null, error = "") => {
       if (stale) return;
       setProbe({ url: link, info, error });
+      setName(null);
       setFormat(info?.formats[0]?.formatId ?? "");
     };
     const timer = setTimeout(() => ipc.mediaInfo(link).then((i) => done(i)).catch((e) => done(null, String(e))), 600);
@@ -47,8 +50,10 @@ export default function AddUrlModal({ initialUrl, onClose, onAdd }: Props) {
     e.preventDefault();
     if (!ready || probe.error) return;
     const chosen = info?.formats.find((f) => f.formatId === format);
+    const label = tag && chosen && chosen.formatId !== "mp3" ? ` [${chosen.resolution}]` : "";
+    const title = ((name ?? info?.title ?? "").trim() || info?.title || "video") + label;
     onAdd(link, category, info ? undefined : sha.trim() || undefined, dir || undefined,
-      info && chosen ? { formatId: chosen.formatId, title: info.title, size: chosen.filesize } : undefined);
+      info && chosen ? { formatId: chosen.formatId, title, size: chosen.filesize } : undefined);
     onClose();
   };
   const field = "w-full rounded border border-line bg-base px-3 py-1.5";
@@ -66,17 +71,28 @@ export default function AddUrlModal({ initialUrl, onClose, onAdd }: Props) {
             <div className="flex gap-3">
               {info.thumbnail && <img src={info.thumbnail} alt="" referrerPolicy="no-referrer" className="h-20 w-32 rounded object-cover" />}
               <div className="min-w-0">
-                <p className="line-clamp-3 font-semibold">{info.title}</p>
+                <p className="line-clamp-2 font-semibold">{info.title}</p>
                 {info.duration != null && <p className="text-mute">{clock(info.duration)}</p>}
               </div>
             </div>
+            <input value={name ?? info.title} onChange={(e) => setName(e.target.value)} aria-label="File name" className={field} />
             <select value={format} onChange={(e) => setFormat(e.target.value)} aria-label="Quality / Resolution" className={field}>
               {info.formats.map((f) => (
                 <option key={f.formatId} value={f.formatId}>
-                  {f.resolution} {f.ext.toUpperCase()}{f.filesize ? ` (about ${bytes(f.filesize)})` : ""}
+                  {f.resolution} {f.ext.toUpperCase()}{f.separateAudio ? ", video + audio merged" : ""}{f.filesize ? ` (about ${bytes(f.filesize)})` : ""}
                 </option>
               ))}
             </select>
+            <label className="flex gap-2">
+              <input type="checkbox" checked={tag} onChange={(e) => {
+                setTag(e.target.checked);
+                localStorage.setItem("nameResolution", e.target.checked ? "1" : "0");
+              }} />
+              Add resolution to the file name
+            </label>
+            {Math.max(0, ...info.formats.map((f) => parseInt(f.resolution) || 0)) <= 480 && (
+              <p className="text-warn">Nothing above 480p was offered. Update yt-dlp and check that Deno is installed.</p>
+            )}
           </>
         ) : (
           <>

@@ -20,6 +20,7 @@ pub struct MediaFormat {
     resolution: String,
     ext: String,
     filesize: Option<i64>,
+    separate_audio: bool,
 }
 
 #[derive(Serialize)]
@@ -33,9 +34,12 @@ pub struct MediaInfo {
 pub fn is_media_site(url: &str) -> bool {
     let Ok(url) = Url::parse(url) else { return false };
     let host = url.host_str().unwrap_or("").trim_end_matches('.');
+     let path = url.path().to_ascii_lowercase();
     matches!(url.scheme(), "http" | "https")
-        && SITES.iter().any(|s| host == *s || host.ends_with(&format!(".{s}")))
+        && (path.ends_with(".m3u8") || path.ends_with(".mpd")
+           || SITES.iter().any(|s| host == *s || host.ends_with(&format!(".{s}"))))
 }
+
 
 fn search_paths() -> Vec<PathBuf> {
     let mut paths: Vec<PathBuf> = std::env::var_os("PATH")
@@ -118,7 +122,7 @@ pub async fn fetch_media_info(url: String) -> Result<Option<MediaInfo>> {
     let ytdlp = find("yt-dlp")?;
     find("ffmpeg")?;
     let mut cmd = command(&ytdlp);
-    cmd.args(["-J", "--", &url]);
+    cmd.args(crate::request_context::ytdlp_args(&url)).args(["-J", "--", &url]);
     let out = tokio::time::timeout(Duration::from_secs(60), cmd.output())
         .await
         .map_err(|_| Error::Msg("Timed out reading video details".into()))??;
@@ -151,17 +155,18 @@ pub async fn fetch_media_info(url: String) -> Result<Option<MediaInfo>> {
             by_height.insert(tier, (score, MediaFormat {
                 format_id: id.into(), resolution: format!("{tier}p"), ext: "mp4".into(),
                 filesize: size.map(|s| s + extra),
+                separate_audio: f["acodec"] == "none",
             }));
         }
     }
     let mut formats: Vec<MediaFormat> = by_height.into_values().rev().map(|(_, f)| f).collect();
     if formats.is_empty() {
-        formats.push(MediaFormat { format_id: "best".into(), resolution: "Best".into(), ext: "mp4".into(), filesize: None });
+        formats.push(MediaFormat { format_id: "best".into(), resolution: "Best".into(), ext: "mp4".into(), filesize: None , separate_audio: false, });
     }
-    formats.push(MediaFormat { format_id: "mp3".into(), resolution: "Audio Only".into(), ext: "mp3".into(), filesize: None });
+    formats.push(MediaFormat { format_id: "mp3".into(), resolution: "Audio Only".into(), ext: "mp3".into(), filesize: None , separate_audio: false,});
 
     Ok(Some(MediaInfo {
-        title: json["title"].as_str().unwrap_or("Video").into(),
+      title: crate::filename::media_title(json["title"].as_str(), &url),
         thumbnail: json["thumbnail"].as_str().map(String::from),
         duration: json["duration"].as_f64(),
         formats,
@@ -252,10 +257,11 @@ pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -
         let selector = if format == "best" {
             "bestvideo+bestaudio/best".to_string()
         } else {
-            format!("{format}+bestaudio[ext=m4a]/{format}+bestaudio/{format}/best")
+            format!("{format}+bestaudio[ext=m4a]/{format}+bestaudio/{format}")
         };
         cmd.args(["-f", &selector, "--merge-output-format", "mp4", "--remux-video", "mp4"]);
     }
+    cmd.args(crate::request_context::ytdlp_args(&rec.url)).arg(crate::filename::template(&rec.name, &out, if format == "mp3" { "mp3" } else { "mp4" }));
     cmd.arg("--").arg(&rec.url);
 
     let mut child = cmd.spawn()?;

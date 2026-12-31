@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Category, Download } from "../types/download";
 
-export interface MediaFormat { formatId: string; resolution: string; ext: string; filesize: number | null }
+export interface MediaFormat { formatId: string; resolution: string; ext: string; filesize: number | null; separateAudio: boolean }
 export interface MediaInfo { title: string; thumbnail: string | null; duration: number | null; formats: MediaFormat[] }
 export interface MediaChoice { formatId: string; title: string; size: number | null }
 

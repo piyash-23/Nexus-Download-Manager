@@ -3,13 +3,15 @@
 const LIMIT = 100;
 const SEGMENT = /\.(ts|m4s)$/i;
 const FILE_MIME = {
-  "application/pdf": "Documents", "application/msword": "Documents", "application/zip": "Archives",
+  "application/vnd.apple.mpegurl": "Videos", "application/x-mpegurl": "Videos", "audio/mpegurl": "Videos",
+  "application/dash+xml": "Videos", "application/pdf": "Documents", "application/msword": "Documents", "application/zip": "Archives",
   "application/x-zip-compressed": "Archives", "application/x-7z-compressed": "Archives",
   "application/vnd.rar": "Archives", "application/gzip": "Archives",
   "application/x-msdownload": "Other/Unknown", "application/vnd.android.package-archive": "Other/Unknown",
 };
 
-let enabled = chrome.storage.local.get({ mode: "ask" }).then((s) => s.mode !== "off");
+const isOn = () => chrome.storage.local.get({ mode: "ask", network: true }).then((s) => s.mode !== "off" && s.network);
+let enabled = isOn();
 const redirects = new Map(); // requestId -> first URL
 const clicks = new Map(); // tabId -> time
 let queue = Promise.resolve(); // serializes storage writes
@@ -71,7 +73,7 @@ chrome.webRequest.onHeadersReceived.addListener((d) => {
       initiator: d.initiator ?? null, mime, filename, size: Number(total) || null, category,
       tabId: d.tabId, clicked: at - (clicks.get(d.tabId) ?? 0) < 5000,
     });
-    if (d.tabId >= 0) collect(d.tabId, d.initiator ?? url.href, [{ url: url.href, category, filename, method: d.method }]);
+    if (d.tabId >= 0) collect(d.tabId, d.initiator ?? url.href, [{ url: url.href, category, filename, method: d.method, mime, size: Number(total) || null }]);
   });
 }, {
   urls: ["http://*/*", "https://*/*"],
@@ -100,9 +102,9 @@ chrome.downloads.onChanged.addListener((delta) => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !changes.mode) return;
-  enabled = Promise.resolve(changes.mode.newValue !== "off");
-  if (changes.mode.newValue === "off") { clicks.clear(); update(() => []); }
+  if (area !== "local" || (!changes.mode && !changes.network)) return;
+  enabled = isOn();
+  enabled.then((on) => { if (!on) { clicks.clear(); update(() => []); } });
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {

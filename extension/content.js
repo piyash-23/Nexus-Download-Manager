@@ -30,4 +30,21 @@ function read(el) {
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg.type === "inspect") reply(target ? read(target) : []);
+  if (msg.type === "title") {
+    const media = target?.closest?.("video, audio");
+    reply(media?.title || media?.getAttribute("aria-label")
+      || document.querySelector('meta[property="og:title"]')?.content || document.title || null);
+  }
+  if (msg.type === "saveBlob") {
+    // A MediaSource stream makes fetch fail, which is reported as not extractable.
+    fetch(msg.url).then((r) => r.blob()).then((blob) => {
+      const a = document.createElement("a");
+      const ext = blob.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "").slice(0, 5) || "bin";
+      a.href = msg.url;
+      a.download = `${(msg.name || "nexus-blob").slice(0, 80)}.${ext}`;
+      a.click();
+      reply(true);
+    }).catch(() => reply(false));
+    return true;
+  }
 });
