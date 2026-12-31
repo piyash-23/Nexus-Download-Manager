@@ -2,7 +2,7 @@
 const TTL = 30 * 60_000, PER_TAB = 100, MAX_TABS = 30, GAP = 10_000;
 let chain = Promise.resolve();
 const later = (task) => (chain = chain.then(task).catch(() => {}));
-const settings = () => chrome.storage.local.get({ mode: "ask", ignore: [], hidden: [], network: true, page: true });
+const settings = () => chrome.storage.local.get({ mode: "ask", ignore: [], hidden: [], network: true, page: true, overlay: true });
 
 function ignored(url, list) {
   try {
@@ -61,12 +61,12 @@ chrome.tabs.onRemoved.addListener((tabId) => later(async () => {
 }));
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !["mode", "ignore", "hidden", "page", "network"].some((k) => k in changes)) return;
+  if (area !== "local" || !["mode", "ignore", "hidden", "page", "network", "overlay"].some((k) => k in changes)) return;
   later(async () => {
     await chrome.storage.session.set({ tabs: {} });
     for (const tab of await chrome.tabs.query({})) {
       chrome.action.setBadgeText({ tabId: tab.id, text: "" }).catch(() => {});
-      chrome.tabs.sendMessage(tab.id, { type: "mode" }, { frameId: 0 }).catch(() => {});
+      chrome.tabs.sendMessage(tab.id, { type: "mode" }).catch(() => {});
     }
   });
 });

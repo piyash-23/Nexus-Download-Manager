@@ -4,7 +4,7 @@ const currentTab = async () =>
   tabId ? chrome.tabs.get(tabId) : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
 const say = (text) => { $("status").textContent = text; };
 const LABELS = { Images: "Image", Videos: "Video", Audio: "Audio", Documents: "Document", Archives: "Archive", "Other/Unknown": "Other" };
-const DEFAULTS = { mode: "ask", ignore: [], hidden: [], network: true, page: true, token: "" };
+const DEFAULTS = { mode: "ask", ignore: [], hidden: [], network: true, page: true, overlay: true, token: "" };
 const picked = new Map();
 let items = [], filter = null, tab;
 
@@ -91,7 +91,7 @@ $("selected").onclick = async () => {
 (async () => {
   const s = await chrome.storage.local.get(DEFAULTS);
   for (const key of ["mode", "token"]) $(key).value = s[key];
-  for (const key of ["page", "network"]) $(key).checked = s[key];
+  for (const key of ["page", "network", "overlay"]) $(key).checked = s[key];
   $("ignore").value = s.ignore.join("\n");
   $("types").replaceChildren(...NexusClassify.GROUPS.map((group) => {
     const box = element("input", { type: "checkbox", checked: !s.hidden.includes(group), value: group });
@@ -99,7 +99,7 @@ $("selected").onclick = async () => {
     return element("label", {}, box, `${LABELS[group]} `);
   }));
   $("mode").onchange = () => chrome.storage.local.set({ mode: $("mode").value });
-  for (const key of ["page", "network"]) $(key).onchange = () => chrome.storage.local.set({ [key]: $(key).checked });
+  for (const key of ["page", "network", "overlay"]) $(key).onchange = () => chrome.storage.local.set({ [key]: $(key).checked });
   $("ignore").onchange = () => chrome.storage.local.set({
     ignore: $("ignore").value.split(/[\s,]+/).map((d) => d.toLowerCase().replace(/^https?:\/\/|\/.*$/g, "")).filter(Boolean),
   });

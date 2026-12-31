@@ -119,3 +119,26 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (msg.type === "send" ? send(msg.item) : sendMany(msg.items)).then(reply);
   return true;
 });
+
+/** A site page gives yt-dlp every quality. Otherwise use the file, or the stream behind a blob: player. */
+async function overlayTarget(src, tabUrl, tabId) {
+  if (mediaSite(tabUrl)) return { url: tabUrl, kind: "page" };
+  const { tabs = {} } = await chrome.storage.session.get("tabs");
+  const stream = (tabs[tabId] ?? []).find((e) => /\.(m3u8|mpd)(\?|$)/i.test(e.url));
+  if (src?.startsWith("blob:") || !web(src)) return stream ? { url: stream.url, kind: "file" } : null;
+  return { url: src, kind: "video" };
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!sender.tab || (msg.type !== "overlayConfig" && msg.type !== "overlaySend")) return;
+  (async () => {
+    if (msg.type === "overlayConfig") {
+      const s = await settings();
+      return reply({ enabled: s.mode !== "off" && s.overlay && !ignored(sender.tab.url, s.ignore) });
+    }
+    const target = await overlayTarget(msg.src, sender.tab.url, sender.tab.id);
+    if (!target) return reply("No stream found. Play the video first");
+    reply(await send({ ...target, referrer: sender.url, title: String(msg.title ?? "").slice(0, 200) }));
+  })().catch(() => reply("Could not send"));
+  return true;
+});

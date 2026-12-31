@@ -83,6 +83,9 @@ export default function AddUrlModal({ initialUrl, onClose, onAdd }: Props) {
                 </option>
               ))}
             </select>
+            {info.formats.filter((f) => f.formatId !== "mp3").length === 1 && (
+              <p className="text-mute">Only one video quality is available from this link.</p>
+            )}
             <label className="flex gap-2">
               <input type="checkbox" checked={tag} onChange={(e) => {
                 setTag(e.target.checked);
