@@ -1,18 +1,18 @@
 use std::{fs, io::Read, path::Path};
-use reqwest::Url;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tiny_http::{Method, Request, Response, Server};
-use url::Host;
-use crate::error::Result;
+use crate::{classifier, engine::media, error::Result, inspector, request_context, state::AppState};
 
 const ADDR: &str = "127.0.0.1:48921";
 const MAX_BODY: u64 = 64 * 1024;
-const MAX_URL: usize = 8192;
 
 pub struct Token(String);
 
-#[derive(Clone, Serialize, Deserialize)]
+/// Version 1 sent url, referrer and filename. Every newer field is optional.
+/// Deliberately not Debug or Serialize, so secrets cannot leak through it.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct Add {
     url: String,
     #[serde(default)]
@@ -20,7 +20,13 @@ struct Add {
     #[serde(default)]
     referrer: Option<String>,
     #[serde(default)]
-    filename: Option<String>,
+    user_agent: Option<String>,
+    #[serde(default)]
+    user_initiated: bool,
+    #[serde(default)]
+    authorization: Option<String>,
+    #[serde(default)]
+    cookie: Option<String>,
 }
 
 type Refusal = (u16, &'static str);
@@ -56,39 +62,6 @@ pub fn start(app: AppHandle, dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Syntax gate only. The bridge makes no network request: the LAN/BDIX and SSRF
-/// policy is still enforced when the download is started.
-fn check_url(raw: &str) -> std::result::Result<(), &'static str> {
-    if raw.len() > MAX_URL {
-        return Err("URL is too long");
-    }
-    let url = Url::parse(raw).map_err(|_| "URL is not valid")?;
-    if !matches!(url.scheme(), "http" | "https") {
-        return Err("Only http and https links are supported");
-    }
-    if !url.username().is_empty() || url.password().is_some() {
-        return Err("Links with a username or password are not accepted");
-    }
-    let blocked = match url.host() {
-        Some(Host::Domain(d)) => {
-            let d = d.trim_end_matches('.');
-            d == "localhost" || d.ends_with(".localhost")
-        }
-        Some(Host::Ipv4(ip)) => {
-            ip.is_loopback() || ip.octets()[0] == 0 || ip.is_link_local() || ip.is_multicast() || ip.is_broadcast()
-        }
-        Some(Host::Ipv6(ip)) => match ip.to_ipv4_mapped() {
-            Some(v4) => v4.is_loopback() || v4.is_link_local() || v4.octets()[0] == 0,
-            None => ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() || (ip.segments()[0] & 0xffc0) == 0xfe80,
-        },
-        None => true,
-    };
-    if blocked {
-        return Err("Local machine addresses are blocked");
-    }
-    Ok(())
-}
-
 fn accept(app: &AppHandle, token: &str, request: &mut Request) -> std::result::Result<(), Refusal> {
     let header = |name: &'static str| {
         request.headers().iter().find(|h| h.field.equiv(name)).map(|h| h.value.as_str().to_string())
@@ -111,13 +84,25 @@ fn accept(app: &AppHandle, token: &str, request: &mut Request) -> std::result::R
     if body.len() as u64 > MAX_BODY {
         return Err((413, "Request is too large"));
     }
-    let mut add: Add = serde_json::from_slice(&body).map_err(|_| (400, "Body must be JSON with a url"))?;
-    add.url = add.url.trim().to_string();
-    check_url(&add.url).map_err(|reason| (400, reason))?;
-    add.referrer = add.referrer.filter(|r| check_url(r).is_ok());
+    let add: Add = serde_json::from_slice(&body).map_err(|_| (400, "Body must be JSON with a url"))?;
+    let url = classifier::check_url(&add.url).map_err(|reason| (400, reason))?;
+    let referrer = add.referrer.as_deref().filter(|r| classifier::check_url(r).is_ok());
+    request_context::remember(&url, request_context::headers(referrer, add.user_agent.as_deref(),
+        add.authorization.as_deref(), add.cookie.as_deref(), add.user_initiated));
+    // Media pages are HTML on purpose; yt-dlp handles them.
+    if media::is_media_site(url.as_str()) {
+        if add.kind.as_deref() == Some("image") {
+            return Err((422, "This link is a web page, not an image"));
+        }
+    } else {
+        let client = app.state::<AppState>().client.clone();
+        if tauri::async_runtime::block_on(inspector::is_page(&client, &url)) {
+            return Err((422, "This link is a web page, not a file"));
+        }
+    }
     crate::extras::show(app);
-    // Pre-fills the dialog only.
-    let _ = app.emit("bridge-add", add);
+    // Only the URL reaches the webview, and it only pre-fills the dialog.
+    let _ = app.emit("bridge-add", serde_json::json!({ "url": url.as_str() }));
     Ok(())
 }
 

@@ -176,7 +176,7 @@ async fn fetch(client: &Client, url: &Url, part: &Path, seg: &Segment, done: &At
     if ranged && from > seg.end {
         return Ok(());
     }
-    let mut request = client.get(url.clone()).header(ACCEPT_ENCODING, "identity");
+   let mut request = crate::request_context::apply(url, client.get(url.clone())).header(ACCEPT_ENCODING, "identity");
     if let Some(v) = validator {
         request = request.header(RANGE, format!("bytes={from}-{}", seg.end)).header(IF_RANGE, v);
     }

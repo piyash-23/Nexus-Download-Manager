@@ -18,9 +18,10 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [compact, setCompact] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [link, setLink] = useState("");
+   const [links, setLinks] = useState<string[]>([]);
+    const link = links[0] ?? "";
   useEffect(() => {
-    const sub = ipc.onBridgeAdd((url) => { setLink(url); setAdding(true); });
+    const sub = ipc.onBridgeAdd((url) => { setLinks((l) => (l.includes(url) ? l : [...l, url])); setAdding(true); });
     return () => { sub.then((off) => off()); };
   }, []);
   const [selected, setSelected] = useState<string | null>("1");
@@ -53,7 +54,7 @@ export default function App() {
       </main>
       {finished && <CompleteModal key={finished.id} item={finished} onClose={dismissFinished}
         onOpen={() => open(finished.path)} onReveal={() => reveal(finished.path)} />}
-      {adding && <AddUrlModal key={link} initialUrl={link} onClose={() => { setAdding(false); setLink(""); }}
+      {adding && <AddUrlModal key={link} initialUrl={link} onClose={() => { setLinks((l) => l.slice(1)); setAdding(links.length > 1); }}
         onAdd={(u, c, h, f, m) => { add(u, c, h, f, m).then((id) => id && setSelected(id)); setView("all"); setQuery(""); }} />}
     </div>
   );

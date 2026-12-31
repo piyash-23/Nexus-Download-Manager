@@ -2,13 +2,20 @@
 <meta charset="utf-8">
 <style>
   :root { color-scheme: light dark; }
-  body { width: 300px; font: 13px system-ui, sans-serif; margin: 12px; }
-  input, button { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px; }
-  #list button { text-align: left; overflow-wrap: anywhere; }
+  body { width: 320px; font: 13px system-ui, sans-serif; margin: 12px; }
+  input:not([type=checkbox]), button { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 6px; }
+  #list { max-height: 260px; overflow-y: auto; }
+  summary { margin-top: 8px; font-weight: 600; cursor: pointer; }
+  label { display: flex; gap: 6px; padding: 2px 0; overflow-wrap: anywhere; }
 </style>
 <button id="send">Send this page's video</button>
 <button id="scan">Scan page</button>
-<input id="token" type="password" placeholder="Paste token from Nexus Settings">
+<button id="detected">Detected on this tab</button>
+<label>Capture <select id="mode"><option value="ask">Ask</option><option value="auto">Auto-send downloads</option><option value="off">Off</option></select></label>
+<textarea id="ignore" rows="2" style="width:100%" placeholder="Ignored domains, one per line"></textarea>
 <p id="status" role="status"></p>
 <div id="list"></div>
+<button id="selected" disabled>Send selected</button>
+<input id="token" type="password" placeholder="Paste token from Nexus Settings">
+<script src="classify.js"></script>
 <script src="popup.js"></script>

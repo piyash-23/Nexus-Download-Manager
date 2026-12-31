@@ -25,7 +25,7 @@ fn text(r: &Response, h: HeaderName) -> Option<&str> {
 }
 
 pub async fn probe(client: &Client, url: &Url) -> Result<Info> {
-    let head = client.head(url.clone()).header(ACCEPT_ENCODING, "identity").send().await;
+   let head = crate::request_context::apply(url, client.head(url.clone())).header(ACCEPT_ENCODING, "identity").send().await;
     let length = |r: &Response| text(r, CONTENT_LENGTH).and_then(|v| v.parse::<i64>().ok()).filter(|n| *n > 0);
     let (response, size, ranged) = match head {
         Ok(r) if r.status().is_success() && text(&r, ACCEPT_RANGES) == Some("bytes") && length(&r).is_some() => {
@@ -33,7 +33,7 @@ pub async fn probe(client: &Client, url: &Url) -> Result<Info> {
             (r, size, true)
         }
         _ => {
-            let r = client.get(url.clone()).header(ACCEPT_ENCODING, "identity").header(RANGE, "bytes=0-0").send().await?;
+           let r = crate::request_context::apply(url, client.get(url.clone())).header(ACCEPT_ENCODING, "identity").header(RANGE, "bytes=0-0").send().await?;
             check(&r)?;
             let total = text(&r, CONTENT_RANGE).and_then(|v| v.rsplit('/').next()?.parse::<i64>().ok());
             match total {

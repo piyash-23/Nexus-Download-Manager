@@ -1,3 +1,5 @@
+importScripts("classify.js", "capture.js", "monitor.js");
+
 const SITES = ["youtube.com", "youtu.be", "facebook.com", "fb.watch", "instagram.com", "tiktok.com",
   "x.com", "twitter.com", "vimeo.com", "dailymotion.com", "twitch.tv"];
 const web = (u) => typeof u === "string" && /^https?:\/\//i.test(u);
@@ -23,6 +25,7 @@ async function send(item) {
         url: item.url, kind: item.kind,
         referrer: web(item.referrer) && item.referrer.length <= 8192 ? item.referrer : null,
         filename: item.filename ?? null,
+        v: 2, userAgent: navigator.userAgent, userInitiated: !item.auto,
       }),
     });
     if (res.ok) return "Sent";
@@ -76,8 +79,22 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   report(await send(choose(info.menuItemId, info, found)));
 });
 
+// Runs here because the popup closes as soon as the app takes focus.
+async function sendMany(items) {
+  let sent = 0, last = "";
+  for (const item of items.slice(0, 20)) {
+    last = await send(item);
+    if (last === "Sent") sent++;
+    else if (/running|token/i.test(last)) break;
+  }
+  const result = sent === items.length ? "Sent" : `Sent ${sent} of ${items.length}. ${last === "Sent" ? "" : last}`;
+  await report(result);
+  return result;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (msg.type !== "send" || !sender.url?.startsWith(chrome.runtime.getURL(""))) return;
-  send(msg.item).then(reply);
+  if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+  if (msg.type !== "send" && msg.type !== "sendMany") return;
+  (msg.type === "send" ? send(msg.item) : sendMany(msg.items)).then(reply);
   return true;
 });
