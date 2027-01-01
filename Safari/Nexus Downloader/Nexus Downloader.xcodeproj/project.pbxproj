@@ -1,0 +1,1017 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		9EA7F43530E6D6B700C700B7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F43430E6D6B700C700B7 /* AppDelegate.swift */; };
+		9EA7F43730E6D6B700C700B7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F43630E6D6B700C700B7 /* SceneDelegate.swift */; };
+		9EA7F43A30E6D6B700C700B7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F43830E6D6B700C700B7 /* LaunchScreen.storyboard */; };
+		9EA7F43D30E6D6B700C700B7 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F43B30E6D6B700C700B7 /* Main.storyboard */; };
+		9EA7F44630E6D6B700C700B7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F44530E6D6B700C700B7 /* AppDelegate.swift */; };
+		9EA7F44930E6D6B700C700B7 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F44730E6D6B700C700B7 /* Main.storyboard */; };
+		9EA7F45030E6D6B700C700B7 /* Nexus Downloader Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9EA7F44F30E6D6B700C700B7 /* Nexus Downloader Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9EA7F45A30E6D6B700C700B7 /* Nexus Downloader Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9EA7F45930E6D6B700C700B7 /* Nexus Downloader Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9EA7F45F30E6D6B700C700B7 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42430E6D6B500C700B7 /* Main.html */; };
+		9EA7F46030E6D6B700C700B7 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42430E6D6B500C700B7 /* Main.html */; };
+		9EA7F46130E6D6B700C700B7 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42630E6D6B500C700B7 /* Icon.png */; };
+		9EA7F46230E6D6B700C700B7 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42630E6D6B500C700B7 /* Icon.png */; };
+		9EA7F46330E6D6B700C700B7 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42730E6D6B500C700B7 /* Style.css */; };
+		9EA7F46430E6D6B700C700B7 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42730E6D6B500C700B7 /* Style.css */; };
+		9EA7F46530E6D6B700C700B7 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42830E6D6B500C700B7 /* Script.js */; };
+		9EA7F46630E6D6B700C700B7 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42830E6D6B500C700B7 /* Script.js */; };
+		9EA7F46730E6D6B700C700B7 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F42930E6D6B500C700B7 /* ViewController.swift */; };
+		9EA7F46830E6D6B700C700B7 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F42930E6D6B500C700B7 /* ViewController.swift */; };
+		9EA7F46930E6D6B700C700B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42A30E6D6B700C700B7 /* Assets.xcassets */; };
+		9EA7F46A30E6D6B700C700B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F42A30E6D6B700C700B7 /* Assets.xcassets */; };
+		9EA7F46B30E6D6B700C700B7 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F42C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift */; };
+		9EA7F46C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EA7F42C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift */; };
+		9EA7F48830E6D6B700C700B7 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F47E30E6D6B700C700B7 /* background.js */; };
+		9EA7F48930E6D6B700C700B7 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F47F30E6D6B700C700B7 /* manifest.json */; };
+		9EA7F48A30E6D6B700C700B7 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48030E6D6B700C700B7 /* popup.html */; };
+		9EA7F48B30E6D6B700C700B7 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48130E6D6B700C700B7 /* popup.js */; };
+		9EA7F48C30E6D6B700C700B7 /* capture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48230E6D6B700C700B7 /* capture.js */; };
+		9EA7F48D30E6D6B700C700B7 /* classify.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48330E6D6B700C700B7 /* classify.js */; };
+		9EA7F48E30E6D6B700C700B7 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48430E6D6B700C700B7 /* content.js */; };
+		9EA7F48F30E6D6B700C700B7 /* monitor.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48530E6D6B700C700B7 /* monitor.js */; };
+		9EA7F49030E6D6B700C700B7 /* overlay.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48630E6D6B700C700B7 /* overlay.js */; };
+		9EA7F49130E6D6B700C700B7 /* scanner.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48730E6D6B700C700B7 /* scanner.js */; };
+		9EA7F49230E6D6B700C700B7 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F47E30E6D6B700C700B7 /* background.js */; };
+		9EA7F49330E6D6B700C700B7 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F47F30E6D6B700C700B7 /* manifest.json */; };
+		9EA7F49430E6D6B700C700B7 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48030E6D6B700C700B7 /* popup.html */; };
+		9EA7F49530E6D6B700C700B7 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48130E6D6B700C700B7 /* popup.js */; };
+		9EA7F49630E6D6B700C700B7 /* capture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48230E6D6B700C700B7 /* capture.js */; };
+		9EA7F49730E6D6B700C700B7 /* classify.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48330E6D6B700C700B7 /* classify.js */; };
+		9EA7F49830E6D6B700C700B7 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48430E6D6B700C700B7 /* content.js */; };
+		9EA7F49930E6D6B700C700B7 /* monitor.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48530E6D6B700C700B7 /* monitor.js */; };
+		9EA7F49A30E6D6B700C700B7 /* overlay.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48630E6D6B700C700B7 /* overlay.js */; };
+		9EA7F49B30E6D6B700C700B7 /* scanner.js in Resources */ = {isa = PBXBuildFile; fileRef = 9EA7F48730E6D6B700C700B7 /* scanner.js */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9EA7F45130E6D6B700C700B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9EA7F41E30E6D6B400C700B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9EA7F44E30E6D6B700C700B7;
+			remoteInfo = "Nexus Downloader Extension (iOS)";
+		};
+		9EA7F45B30E6D6B700C700B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9EA7F41E30E6D6B400C700B7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9EA7F45830E6D6B700C700B7;
+			remoteInfo = "Nexus Downloader Extension (macOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9EA7F47230E6D6B700C700B7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9EA7F45030E6D6B700C700B7 /* Nexus Downloader Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F47930E6D6B700C700B7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				9EA7F45A30E6D6B700C700B7 /* Nexus Downloader Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		9EA7F42530E6D6B500C700B7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		9EA7F42630E6D6B500C700B7 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		9EA7F42730E6D6B500C700B7 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		9EA7F42830E6D6B500C700B7 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		9EA7F42930E6D6B500C700B7 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		9EA7F42A30E6D6B700C700B7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9EA7F42C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		9EA7F43130E6D6B700C700B7 /* Nexus Downloader.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Nexus Downloader.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EA7F43430E6D6B700C700B7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		9EA7F43630E6D6B700C700B7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		9EA7F43930E6D6B700C700B7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		9EA7F43C30E6D6B700C700B7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		9EA7F43E30E6D6B700C700B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9EA7F44330E6D6B700C700B7 /* Nexus Downloader.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Nexus Downloader.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EA7F44530E6D6B700C700B7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		9EA7F44830E6D6B700C700B7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		9EA7F44A30E6D6B700C700B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9EA7F44F30E6D6B700C700B7 /* Nexus Downloader Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Nexus Downloader Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EA7F45430E6D6B700C700B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9EA7F45930E6D6B700C700B7 /* Nexus Downloader Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Nexus Downloader Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		9EA7F45E30E6D6B700C700B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9EA7F47E30E6D6B700C700B7 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = ../../../extension/background.js; sourceTree = "<group>"; };
+		9EA7F47F30E6D6B700C700B7 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../extension/manifest.json; sourceTree = "<group>"; };
+		9EA7F48030E6D6B700C700B7 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = ../../../extension/popup.html; sourceTree = "<group>"; };
+		9EA7F48130E6D6B700C700B7 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = ../../../extension/popup.js; sourceTree = "<group>"; };
+		9EA7F48230E6D6B700C700B7 /* capture.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = capture.js; path = ../../../extension/capture.js; sourceTree = "<group>"; };
+		9EA7F48330E6D6B700C700B7 /* classify.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = classify.js; path = ../../../extension/classify.js; sourceTree = "<group>"; };
+		9EA7F48430E6D6B700C700B7 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = ../../../extension/content.js; sourceTree = "<group>"; };
+		9EA7F48530E6D6B700C700B7 /* monitor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = monitor.js; path = ../../../extension/monitor.js; sourceTree = "<group>"; };
+		9EA7F48630E6D6B700C700B7 /* overlay.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = overlay.js; path = ../../../extension/overlay.js; sourceTree = "<group>"; };
+		9EA7F48730E6D6B700C700B7 /* scanner.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = scanner.js; path = ../../../extension/scanner.js; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9EA7F42E30E6D6B700C700B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F44030E6D6B700C700B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F44C30E6D6B700C700B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F45630E6D6B700C700B7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		9EA7F41D30E6D6B400C700B7 = {
+			isa = PBXGroup;
+			children = (
+				9EA7F42230E6D6B500C700B7 /* Shared (App) */,
+				9EA7F42B30E6D6B700C700B7 /* Shared (Extension) */,
+				9EA7F43330E6D6B700C700B7 /* iOS (App) */,
+				9EA7F44430E6D6B700C700B7 /* macOS (App) */,
+				9EA7F45330E6D6B700C700B7 /* iOS (Extension) */,
+				9EA7F45D30E6D6B700C700B7 /* macOS (Extension) */,
+				9EA7F43230E6D6B700C700B7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9EA7F42230E6D6B500C700B7 /* Shared (App) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F42930E6D6B500C700B7 /* ViewController.swift */,
+				9EA7F42A30E6D6B700C700B7 /* Assets.xcassets */,
+				9EA7F42330E6D6B500C700B7 /* Resources */,
+			);
+			path = "Shared (App)";
+			sourceTree = "<group>";
+		};
+		9EA7F42330E6D6B500C700B7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F42430E6D6B500C700B7 /* Main.html */,
+				9EA7F42630E6D6B500C700B7 /* Icon.png */,
+				9EA7F42730E6D6B500C700B7 /* Style.css */,
+				9EA7F42830E6D6B500C700B7 /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		9EA7F42B30E6D6B700C700B7 /* Shared (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F47D30E6D6B700C700B7 /* Resources */,
+				9EA7F42C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift */,
+			);
+			path = "Shared (Extension)";
+			sourceTree = "<group>";
+		};
+		9EA7F43230E6D6B700C700B7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F43130E6D6B700C700B7 /* Nexus Downloader.app */,
+				9EA7F44330E6D6B700C700B7 /* Nexus Downloader.app */,
+				9EA7F44F30E6D6B700C700B7 /* Nexus Downloader Extension.appex */,
+				9EA7F45930E6D6B700C700B7 /* Nexus Downloader Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9EA7F43330E6D6B700C700B7 /* iOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F43430E6D6B700C700B7 /* AppDelegate.swift */,
+				9EA7F43630E6D6B700C700B7 /* SceneDelegate.swift */,
+				9EA7F43830E6D6B700C700B7 /* LaunchScreen.storyboard */,
+				9EA7F43B30E6D6B700C700B7 /* Main.storyboard */,
+				9EA7F43E30E6D6B700C700B7 /* Info.plist */,
+			);
+			path = "iOS (App)";
+			sourceTree = "<group>";
+		};
+		9EA7F44430E6D6B700C700B7 /* macOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F44530E6D6B700C700B7 /* AppDelegate.swift */,
+				9EA7F44730E6D6B700C700B7 /* Main.storyboard */,
+				9EA7F44A30E6D6B700C700B7 /* Info.plist */,
+			);
+			path = "macOS (App)";
+			sourceTree = "<group>";
+		};
+		9EA7F45330E6D6B700C700B7 /* iOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F45430E6D6B700C700B7 /* Info.plist */,
+			);
+			path = "iOS (Extension)";
+			sourceTree = "<group>";
+		};
+		9EA7F45D30E6D6B700C700B7 /* macOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F45E30E6D6B700C700B7 /* Info.plist */,
+			);
+			path = "macOS (Extension)";
+			sourceTree = "<group>";
+		};
+		9EA7F47D30E6D6B700C700B7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9EA7F47E30E6D6B700C700B7 /* background.js */,
+				9EA7F47F30E6D6B700C700B7 /* manifest.json */,
+				9EA7F48030E6D6B700C700B7 /* popup.html */,
+				9EA7F48130E6D6B700C700B7 /* popup.js */,
+				9EA7F48230E6D6B700C700B7 /* capture.js */,
+				9EA7F48330E6D6B700C700B7 /* classify.js */,
+				9EA7F48430E6D6B700C700B7 /* content.js */,
+				9EA7F48530E6D6B700C700B7 /* monitor.js */,
+				9EA7F48630E6D6B700C700B7 /* overlay.js */,
+				9EA7F48730E6D6B700C700B7 /* scanner.js */,
+			);
+			name = Resources;
+			path = "Shared (Extension)";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9EA7F43030E6D6B700C700B7 /* Nexus Downloader (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EA7F47330E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader (iOS)" */;
+			buildPhases = (
+				9EA7F42D30E6D6B700C700B7 /* Sources */,
+				9EA7F42E30E6D6B700C700B7 /* Frameworks */,
+				9EA7F42F30E6D6B700C700B7 /* Resources */,
+				9EA7F47230E6D6B700C700B7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9EA7F45230E6D6B700C700B7 /* PBXTargetDependency */,
+			);
+			name = "Nexus Downloader (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "Nexus Downloader (iOS)";
+			productReference = 9EA7F43130E6D6B700C700B7 /* Nexus Downloader.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9EA7F44230E6D6B700C700B7 /* Nexus Downloader (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EA7F47A30E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader (macOS)" */;
+			buildPhases = (
+				9EA7F43F30E6D6B700C700B7 /* Sources */,
+				9EA7F44030E6D6B700C700B7 /* Frameworks */,
+				9EA7F44130E6D6B700C700B7 /* Resources */,
+				9EA7F47930E6D6B700C700B7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9EA7F45C30E6D6B700C700B7 /* PBXTargetDependency */,
+			);
+			name = "Nexus Downloader (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "Nexus Downloader (macOS)";
+			productReference = 9EA7F44330E6D6B700C700B7 /* Nexus Downloader.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9EA7F44E30E6D6B700C700B7 /* Nexus Downloader Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EA7F46F30E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader Extension (iOS)" */;
+			buildPhases = (
+				9EA7F44B30E6D6B700C700B7 /* Sources */,
+				9EA7F44C30E6D6B700C700B7 /* Frameworks */,
+				9EA7F44D30E6D6B700C700B7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nexus Downloader Extension (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "Nexus Downloader Extension (iOS)";
+			productReference = 9EA7F44F30E6D6B700C700B7 /* Nexus Downloader Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9EA7F45830E6D6B700C700B7 /* Nexus Downloader Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EA7F47630E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader Extension (macOS)" */;
+			buildPhases = (
+				9EA7F45530E6D6B700C700B7 /* Sources */,
+				9EA7F45630E6D6B700C700B7 /* Frameworks */,
+				9EA7F45730E6D6B700C700B7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nexus Downloader Extension (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "Nexus Downloader Extension (macOS)";
+			productReference = 9EA7F45930E6D6B700C700B7 /* Nexus Downloader Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		9EA7F41E30E6D6B400C700B7 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					9EA7F43030E6D6B700C700B7 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					9EA7F44230E6D6B700C700B7 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					9EA7F44E30E6D6B700C700B7 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					9EA7F45830E6D6B700C700B7 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 9EA7F42130E6D6B400C700B7 /* Build configuration list for PBXProject "Nexus Downloader" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 9EA7F41D30E6D6B400C700B7;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9EA7F43230E6D6B700C700B7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9EA7F43030E6D6B700C700B7 /* Nexus Downloader (iOS) */,
+				9EA7F44230E6D6B700C700B7 /* Nexus Downloader (macOS) */,
+				9EA7F44E30E6D6B700C700B7 /* Nexus Downloader Extension (iOS) */,
+				9EA7F45830E6D6B700C700B7 /* Nexus Downloader Extension (macOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9EA7F42F30E6D6B700C700B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46130E6D6B700C700B7 /* Icon.png in Resources */,
+				9EA7F43A30E6D6B700C700B7 /* LaunchScreen.storyboard in Resources */,
+				9EA7F45F30E6D6B700C700B7 /* Main.html in Resources */,
+				9EA7F46530E6D6B700C700B7 /* Script.js in Resources */,
+				9EA7F46930E6D6B700C700B7 /* Assets.xcassets in Resources */,
+				9EA7F43D30E6D6B700C700B7 /* Main.storyboard in Resources */,
+				9EA7F46330E6D6B700C700B7 /* Style.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F44130E6D6B700C700B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46230E6D6B700C700B7 /* Icon.png in Resources */,
+				9EA7F46430E6D6B700C700B7 /* Style.css in Resources */,
+				9EA7F44930E6D6B700C700B7 /* Main.storyboard in Resources */,
+				9EA7F46630E6D6B700C700B7 /* Script.js in Resources */,
+				9EA7F46A30E6D6B700C700B7 /* Assets.xcassets in Resources */,
+				9EA7F46030E6D6B700C700B7 /* Main.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F44D30E6D6B700C700B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F49730E6D6B700C700B7 /* classify.js in Resources */,
+				9EA7F49330E6D6B700C700B7 /* manifest.json in Resources */,
+				9EA7F49430E6D6B700C700B7 /* popup.html in Resources */,
+				9EA7F49230E6D6B700C700B7 /* background.js in Resources */,
+				9EA7F49630E6D6B700C700B7 /* capture.js in Resources */,
+				9EA7F49930E6D6B700C700B7 /* monitor.js in Resources */,
+				9EA7F49830E6D6B700C700B7 /* content.js in Resources */,
+				9EA7F49B30E6D6B700C700B7 /* scanner.js in Resources */,
+				9EA7F49A30E6D6B700C700B7 /* overlay.js in Resources */,
+				9EA7F49530E6D6B700C700B7 /* popup.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F45730E6D6B700C700B7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F48D30E6D6B700C700B7 /* classify.js in Resources */,
+				9EA7F48930E6D6B700C700B7 /* manifest.json in Resources */,
+				9EA7F48A30E6D6B700C700B7 /* popup.html in Resources */,
+				9EA7F48830E6D6B700C700B7 /* background.js in Resources */,
+				9EA7F48C30E6D6B700C700B7 /* capture.js in Resources */,
+				9EA7F48F30E6D6B700C700B7 /* monitor.js in Resources */,
+				9EA7F48E30E6D6B700C700B7 /* content.js in Resources */,
+				9EA7F49130E6D6B700C700B7 /* scanner.js in Resources */,
+				9EA7F49030E6D6B700C700B7 /* overlay.js in Resources */,
+				9EA7F48B30E6D6B700C700B7 /* popup.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9EA7F42D30E6D6B700C700B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46730E6D6B700C700B7 /* ViewController.swift in Sources */,
+				9EA7F43530E6D6B700C700B7 /* AppDelegate.swift in Sources */,
+				9EA7F43730E6D6B700C700B7 /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F43F30E6D6B700C700B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46830E6D6B700C700B7 /* ViewController.swift in Sources */,
+				9EA7F44630E6D6B700C700B7 /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F44B30E6D6B700C700B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46B30E6D6B700C700B7 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9EA7F45530E6D6B700C700B7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA7F46C30E6D6B700C700B7 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9EA7F45230E6D6B700C700B7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9EA7F44E30E6D6B700C700B7 /* Nexus Downloader Extension (iOS) */;
+			targetProxy = 9EA7F45130E6D6B700C700B7 /* PBXContainerItemProxy */;
+		};
+		9EA7F45C30E6D6B700C700B7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9EA7F45830E6D6B700C700B7 /* Nexus Downloader Extension (macOS) */;
+			targetProxy = 9EA7F45B30E6D6B700C700B7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		9EA7F42430E6D6B500C700B7 /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9EA7F42530E6D6B500C700B7 /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		9EA7F43830E6D6B700C700B7 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9EA7F43930E6D6B700C700B7 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		9EA7F43B30E6D6B700C700B7 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9EA7F43C30E6D6B700C700B7 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		9EA7F44730E6D6B700C700B7 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9EA7F44830E6D6B700C700B7 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		9EA7F46D30E6D6B700C700B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		9EA7F46E30E6D6B700C700B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		9EA7F47030E6D6B700C700B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader.Extension;
+				PRODUCT_NAME = "Nexus Downloader Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9EA7F47130E6D6B700C700B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader.Extension;
+				PRODUCT_NAME = "Nexus Downloader Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		9EA7F47430E6D6B700C700B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader;
+				PRODUCT_NAME = "Nexus Downloader";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9EA7F47530E6D6B700C700B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader;
+				PRODUCT_NAME = "Nexus Downloader";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		9EA7F47730E6D6B700C700B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader.Extension;
+				PRODUCT_NAME = "Nexus Downloader Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9EA7F47830E6D6B700C700B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader.Extension;
+				PRODUCT_NAME = "Nexus Downloader Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9EA7F47B30E6D6B700C700B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader;
+				PRODUCT_NAME = "Nexus Downloader";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9EA7F47C30E6D6B700C700B7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Nexus Downloader";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexus.downloader;
+				PRODUCT_NAME = "Nexus Downloader";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9EA7F42130E6D6B400C700B7 /* Build configuration list for PBXProject "Nexus Downloader" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA7F46D30E6D6B700C700B7 /* Debug */,
+				9EA7F46E30E6D6B700C700B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9EA7F46F30E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader Extension (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA7F47030E6D6B700C700B7 /* Debug */,
+				9EA7F47130E6D6B700C700B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9EA7F47330E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA7F47430E6D6B700C700B7 /* Debug */,
+				9EA7F47530E6D6B700C700B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9EA7F47630E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA7F47730E6D6B700C700B7 /* Debug */,
+				9EA7F47830E6D6B700C700B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9EA7F47A30E6D6B700C700B7 /* Build configuration list for PBXNativeTarget "Nexus Downloader (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9EA7F47B30E6D6B700C700B7 /* Debug */,
+				9EA7F47C30E6D6B700C700B7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 9EA7F41E30E6D6B400C700B7 /* Project object */;
+}

@@ -184,20 +184,22 @@ fn extract_zip_files(
         }
 
         let filename = entry
-    .name()
-    .rsplit('/')
-    .next()
-    .unwrap_or("")
-    .to_string();
+            .name()
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or("")
+            .to_string();
 
-if filename.is_empty() {
-    continue;
-}
+        if filename.is_empty() {
+            continue;
+        }
 
-       
-if !wanted.contains(&filename.as_str()) {
-    continue;
-}
+        let matched = wanted
+            .iter()
+            .find(|w| w.eq_ignore_ascii_case(&filename));
+        let Some(&canonical_name) = matched else {
+            continue;
+        };
 
         let mut data = Vec::new();
 
@@ -207,19 +209,19 @@ if !wanted.contains(&filename.as_str()) {
 
         if data.is_empty() {
             return Err(Error::Msg(format!(
-                "Empty executable in archive: {filename}"
+                "Empty executable in archive: {canonical_name}"
             )));
         }
 
-        let target = destination.join(&filename);
+        let target = destination.join(canonical_name);
 
         write_executable(&target, &data)?;
 
-        extracted.push(filename.to_string());
+        extracted.push(canonical_name.to_string());
     }
 
     for name in wanted {
-        if !extracted.iter().any(|item| item == name) {
+        if !extracted.iter().any(|item| item.eq_ignore_ascii_case(name)) {
             return Err(Error::Msg(format!(
                 "Archive does not contain required file: {name}"
             )));
@@ -277,8 +279,7 @@ async fn install_all(app: &AppHandle) -> Result<DependencyTools> {
 
         let yt = download(yt_url).await?;
 
-        let (yt_name, ff_name, fp_name, deno_name) =
-            executable_names();
+        let (yt_name, ff_name, fp_name, deno_name) = executable_names();
 
         let yt_path = stage.join(yt_name);
 
@@ -291,9 +292,8 @@ async fn install_all(app: &AppHandle) -> Result<DependencyTools> {
         extract_zip_files(
             &deno_zip,
             &stage,
-            &["deno"],
+            &[deno_name],
         )?;
-
         progress(app, "FFmpeg", 55);
 
         let ff_zip = download(ff_url).await?;
