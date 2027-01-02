@@ -12,8 +12,7 @@ interface Props {
     url: string,
     c: Category,
     sha256?: string,
-    dir?: string,
-    meta?: { name?: string; size?: number }
+    dir?: string
   ) => void;
   onQueued?: (ids: string[]) => void;
 }

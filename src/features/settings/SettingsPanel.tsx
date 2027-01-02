@@ -25,6 +25,7 @@ export default function SettingsPanel() {
       <FolderField value={dir} placeholder="Downloads, sorted by category" onChange={change} />
        <Extras />
       <ToolSettings />
+      <YtdlpUpdate />
       <p>Browser extension token</p>
       <input readOnly value={token} aria-label="Browser extension token" onFocus={(e) => e.target.select()}
         className="w-full select-text rounded border border-line bg-base px-3 py-1.5 font-mono" />

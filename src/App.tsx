@@ -106,7 +106,7 @@ function MainApp() {
             view={view}
             category={category}
             viewMode={viewMode}
-            onView={(v) => {
+           onView={(v: View) => {
               setView(v);
               setCategory(null);
             }}
@@ -176,11 +176,11 @@ function MainApp() {
           key={link}
           initialUrl={link}
           onClose={handleCloseModal}
-          onAdd={(u, c, h, f, m) => {
-            add(u, c, h, f, m).then((id) => id && setSelected(id));
-            setView("all");
-            setQuery("");
-          }}
+          onAdd={(u, c, h, f) => {
+  add(u, c, h, f).then((id) => id && setSelected(id));
+  setView("all");
+  setQuery("");
+}}
           onQueued={(ids) => {
             if (ids[0]) setSelected(ids[0]);
             setView("all");
