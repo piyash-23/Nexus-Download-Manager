@@ -3,7 +3,7 @@ use std::{fs, path::{Path, PathBuf}, process::Stdio};
 use tauri::{AppHandle, Manager, State};
 use tokio::process::Command;
 use tokio_util::sync::CancellationToken;
-use crate::{db::Record, engine::{self, media}, error::{Error, Result}, naming, state::AppState};
+use crate::{db::Record, engine, error::{Error, Result}, naming, state::AppState};
 
 const PARTS: [&str; 7] = ["mp4", "mkv", "ts", "webm", "m4a", "aac", "opus"];
 
@@ -49,8 +49,7 @@ async fn ffmpeg(program: &Path, inputs: &[PathBuf], codec: &[&str], output: &Pat
 }
 
 /// Stream copy first, then another container, then re-encode.
-async fn salvage(temp: &Path, out: &Path, rec: &Record) -> Result<PathBuf> {
-    let program = media::find("ffmpeg")?;
+async fn salvage(program: &Path, temp: &Path, out: &Path, rec: &Record) -> Result<PathBuf> {
     let inputs = parts(temp);
     if inputs.is_empty() {
         return Err(Error::Msg("No finished parts to remux. Use Retry to download again".into()));
@@ -67,7 +66,7 @@ async fn salvage(temp: &Path, out: &Path, rec: &Record) -> Result<PathBuf> {
     let mut reason = String::new();
     for (ext, codec) in attempts {
         let work = temp.join(format!("nexus-remux.{ext}"));
-        match ffmpeg(&program, &inputs, codec, &work).await {
+        match ffmpeg(program, &inputs, codec, &work).await {
             Ok(()) => {
                 let name = naming::resolve_media_filename(Some(&rec.name), None, &rec.url, ext);
                 let base = name.trim_end_matches(&format!(".{ext}")).to_string();
@@ -85,7 +84,7 @@ async fn salvage(temp: &Path, out: &Path, rec: &Record) -> Result<PathBuf> {
 }
 
 /// Called by the media engine when yt-dlp ends without a final file.
-pub async fn recover(state: &AppState, rec: &Record, temp: &Path, out: &Path,
+pub async fn recover(program: &Path, rec: &Record, temp: &Path, out: &Path,
     token: &CancellationToken, cause: Option<String>) -> Result<PathBuf> {
     let cause = cause.unwrap_or_else(|| "yt-dlp did not produce a file".into());
     if parts(temp).is_empty() {
@@ -93,19 +92,15 @@ pub async fn recover(state: &AppState, rec: &Record, temp: &Path, out: &Path,
     }
     let result = tokio::select! {
         _ = token.cancelled() => return Err(Error::Msg("Stopped".into())),
-        r = salvage(temp, out, rec) => r,
+        r = salvage(program, temp, out, rec) => r,
     };
-    result.map_err(|e| {
-        let reason = format!("{e}. Downloader said: {cause}");
-        let _ = state.db.set_failure(&rec.id, &reason, &temp.to_string_lossy(), &out.to_string_lossy());
-        Error::Msg(format!("{reason}. Partial files were kept"))
-    })
+    result.map_err(|e| Error::Msg(format!("{e}. Downloader said: {cause}. Partial files were kept")))
 }
 
 /// Partial folder of a failed download, if it still exists.
 #[tauri::command]
 pub fn partial_info(state: State<AppState>, id: String) -> Result<Option<String>> {
-    Ok(state.db.failure(&id)?.map(|f| f.0).filter(|p| Path::new(p).is_dir()))
+    Ok(state.db.failure(&id)?.map(|f| f.partial).filter(|p| Path::new(p).is_dir()))
 }
 
 #[tauri::command]
@@ -118,7 +113,9 @@ pub fn open_partial(state: State<AppState>, id: String) -> Result<()> {
 #[tauri::command]
 pub async fn retry_remux(app: AppHandle, id: String) -> Result<()> {
     let state = app.state::<AppState>();
-    let (temp, out) = state.db.failure(&id)?.ok_or_else(|| Error::Msg("Nothing to remux".into()))?;
+    let failure = state.db.failure(&id)?.ok_or_else(|| Error::Msg("Nothing to remux".into()))?;
+    let (temp, out) = (failure.partial, failure.output);
+    let program = crate::tools::resolve(&app).await?.ffmpeg;
     let token = CancellationToken::new();
     let mut rec = {
         let mut active = state.active.lock().unwrap();
@@ -132,7 +129,7 @@ pub async fn retry_remux(app: AppHandle, id: String) -> Result<()> {
     engine::emit(&app, &rec);
     let result = tokio::select! {
         _ = token.cancelled() => Err(Error::Msg("Stopped".into())),
-        r = salvage(Path::new(&temp), Path::new(&out), &rec) => r,
+        r = salvage(&program, Path::new(&temp), Path::new(&out), &rec) => r,
     };
     let mut active = state.active.lock().unwrap();
     active.remove(&id);
@@ -150,9 +147,14 @@ pub async fn retry_remux(app: AppHandle, id: String) -> Result<()> {
             (rec.status, rec.error) = ("completed".into(), None);
             let _ = fs::remove_dir_all(&temp);
         }
-        Err(e) => (rec.status, rec.error) = ("failed".into(), Some(e.to_string())),
+        Err(e) => {
+            state.db.set_failure(&id, &e.to_string(), &temp, &out, &failure.log)?;
+            (rec.status, rec.error) = ("failed".into(), Some(e.to_string()));
+        }
     }
     state.db.save(&rec)?;
     engine::emit(&app, &rec);
+    drop(active);
+    crate::queue::pump(&app);
     Ok(())
 }

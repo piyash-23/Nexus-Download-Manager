@@ -15,6 +15,8 @@ mod filename;
 mod naming;
 mod dependencies;
 mod dependency_commands;
+mod remux;
+mod tools;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -50,6 +52,13 @@ pub fn run() {
            extras::set_prefs,
             commands::open_file,
             commands::open_folder,
+            commands::open_download_folder,
+            commands::get_failure_log,
+            remux::partial_info,
+            remux::open_partial,
+            remux::retry_remux,
+            tools::get_tool_status,
+            tools::set_tool_paths,
             commands::get_default_folder,
             commands::set_default_folder,
             engine::media::fetch_media_info,

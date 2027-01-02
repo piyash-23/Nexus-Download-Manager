@@ -6,12 +6,13 @@ interface Props {
   items: Download[]; selected: string | null; compact: boolean;
   onSelect: (id: string) => void; onToggle: (id: string) => void; onRemove: (id: string) => void;
   onOpen: (path: string) => void; onReveal: (path: string) => void;
+  onFolder: (id: string) => void;
 }
 const action = "rounded border border-line px-2 py-0.5 text-xs hover:bg-line";
 export const toggleLabel = (d: Download) =>
   d.status === "downloading" || d.status === "queued" ? "Pause" : d.status === "failed" ? "Retry" : "Resume";
 
-export default function DownloadTable({ items, selected, compact, onSelect, onToggle, onRemove, onOpen, onReveal }: Props) {
+export default function DownloadTable({ items, selected, compact, onSelect, onToggle, onRemove, onOpen, onReveal, onFolder }: Props) {
   if (!items.length) return <p className="p-8 text-center text-mute">Nothing here. Add a URL or change the filter.</p>;
   const cell = `px-3 ${compact ? "py-1" : "py-3"}`;
   return (
@@ -46,6 +47,7 @@ export default function DownloadTable({ items, selected, compact, onSelect, onTo
                   <button className={action} onClick={() => onOpen(d.path)}>Open</button>
                   <button className={action} onClick={() => onReveal(d.path)}>Open Folder</button>
                 </>}
+                {d.status === "failed" && <button className={action} onClick={() => onFolder(d.id)}>Open Folder</button>}
                 {d.status !== "completed" && <button className={action} onClick={() => onToggle(d.id)}>{toggleLabel(d)}</button>}
                 <button className={`${action} text-bad`} onClick={() => onRemove(d.id)}>
                   {d.status === "completed" ? "Remove" : "Cancel"}

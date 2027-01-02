@@ -48,7 +48,8 @@ export function useDownloads() {
 
   const open = (path: string) => { ipc.openFile(path).catch(report); };
   const reveal = (path: string) => { ipc.openFolder(path).catch(report); };
+  const openFolderFor = (id: string) => { ipc.openDownloadFolder(id).catch(report); };
   const dismissFinished = () => setFinished((f) => f.slice(1));
 
-  return { finished: finished[0], dismissFinished, open, reveal, items, toggle, remove, add, notice, clearNotice: () => setNotice("") };
+  return { openFolderFor, finished: finished[0], dismissFinished, open, reveal, items, toggle, remove, add, notice, clearNotice: () => setNotice("") };
 }

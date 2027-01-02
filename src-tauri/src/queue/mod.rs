@@ -25,7 +25,6 @@ pub fn pump(app: &AppHandle) {
         let token = CancellationToken::new();
         active.insert(rec.id.clone(), token.clone());
         engine::emit(app, &rec);
-         let _ = app.notification().builder().title(format!("Download {}", rec.status)).body(&rec.name).show();
         let app = app.clone();
         tauri::async_runtime::spawn(async move {
             let result = if rec.format.is_some() {
@@ -54,6 +53,7 @@ fn finish(app: &AppHandle, mut rec: crate::db::Record, token: CancellationToken,
             (rec.speed, rec.connections) = (0, 0);
             let _ = state.db.save(&rec);
             engine::emit(app, &rec);
+            let _ = app.notification().builder().title(format!("Download {}", rec.status)).body(&rec.name).show();
         }
     }
     pump(app);

@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use reqwest::Url;
 use tauri::{AppHandle, State};
 use crate::{
@@ -126,6 +126,25 @@ pub fn open_file(state: State<AppState>, path: String) -> Result<()> {
 pub fn open_folder(state: State<AppState>, path: String) -> Result<()> {
     downloaded_file(&state, &path)?;
     tauri_plugin_opener::reveal_item_in_dir(&path).map_err(|e| Error::Msg(e.to_string()))
+}
+
+/// Takes an id, not a path: output folder, then partial folder, then Downloads.
+#[tauri::command]
+pub fn open_download_folder(state: State<AppState>, id: String) -> Result<()> {
+    let rec = find(&state, &id)?;
+    let output = state.db.failure(&id)?.map(|f| PathBuf::from(f.output))
+        .or_else(|| Path::new(&rec.path).parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf))
+        .unwrap_or_else(|| crate::extras::folder(&state, &rec));
+    let dir = [output, engine::media::temp_dir(&state, &rec), state.root.clone()]
+        .into_iter()
+        .find(|d| d.is_dir())
+        .ok_or_else(|| Error::Msg("The download folder no longer exists".into()))?;
+    tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|e| Error::Msg(e.to_string()))
+}
+
+#[tauri::command]
+pub fn get_failure_log(state: State<AppState>, id: String) -> Result<Option<String>> {
+    Ok(state.db.failure(&id)?.map(|f| f.log))
 }
 
 #[tauri::command]

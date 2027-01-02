@@ -26,6 +26,15 @@ pub struct Record {
     pub format: Option<String>,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Failure {
+    pub reason: String,
+    pub partial: String,
+    pub output: String,
+    pub log: String,
+}
+
 #[derive(Clone)]
 pub struct Segment {
     pub start: i64,
@@ -73,6 +82,8 @@ impl Db {
         c.execute_batch("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);")?;
         let _ = c.execute("ALTER TABLE downloads ADD COLUMN save_dir TEXT", []); // fails if already added
         let _ = c.execute("ALTER TABLE downloads ADD COLUMN format_id TEXT", []);
+        c.execute_batch("CREATE TABLE IF NOT EXISTS failures(id TEXT PRIMARY KEY, error_reason TEXT NOT NULL,
+            partial_path TEXT NOT NULL, output_path TEXT NOT NULL, log TEXT NOT NULL);")?;
         Ok(Self(Mutex::new(c)))
     }
 
@@ -140,7 +151,21 @@ impl Db {
         Ok(())
     }
 
+    pub fn set_failure(&self, id: &str, reason: &str, partial: &str, output: &str, log: &str) -> Result<()> {
+        self.0.lock().unwrap().execute("INSERT OR REPLACE INTO failures VALUES(?1,?2,?3,?4,?5)",
+            [id, reason, partial, output, log])?;
+        Ok(())
+    }
+
+    pub fn failure(&self, id: &str) -> Result<Option<Failure>> {
+        let c = self.0.lock().unwrap();
+        Ok(c.query_row("SELECT error_reason,partial_path,output_path,log FROM failures WHERE id=?1", [id], |r| {
+            Ok(Failure { reason: r.get(0)?, partial: r.get(1)?, output: r.get(2)?, log: r.get(3)? })
+        }).optional()?)
+    }
+
     pub fn delete(&self, id: &str) -> Result<()> {
+        self.0.lock().unwrap().execute("DELETE FROM failures WHERE id=?1", [id])?;
         self.0.lock().unwrap().execute("DELETE FROM downloads WHERE id=?1", [id])?;
         Ok(())
     }

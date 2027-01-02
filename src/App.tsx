@@ -13,7 +13,7 @@ import type { Category, View } from "./types/download";
 import DependencySetup from "./components/DependencySetup";
 
  function MainApp() {
-  const { items, toggle, remove, add, notice, clearNotice, finished, dismissFinished, open, reveal } = useDownloads();
+  const { items, toggle, remove, add, notice, clearNotice, finished, dismissFinished, open, reveal, openFolderFor } = useDownloads();
   const [view, setView] = useState<View>("all");
   const [category, setCategory] = useState<Category | null>(null);
   const [query, setQuery] = useState("");
@@ -47,7 +47,7 @@ import DependencySetup from "./components/DependencySetup";
           {view === "settings" ? <SettingsPanel /> : page ? <Placeholder title={view} /> : (
             <div className="min-w-[46rem]">
               <DownloadTable items={visible} selected={selected} compact={compact}
-                onSelect={setSelected} onToggle={toggle} onRemove={remove} onOpen={open} onReveal={reveal} />
+                onSelect={setSelected} onToggle={toggle} onRemove={remove} onOpen={open} onReveal={reveal} onFolder={openFolderFor} />
             </div>
           )}
         </div>

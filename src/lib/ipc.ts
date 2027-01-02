@@ -18,6 +18,7 @@ export const ipc = {
   remove: (id: string) => invoke<void>("delete_download", { id }),
   openFile: (path: string) => invoke<void>("open_file", { path }),
   openFolder: (path: string) => invoke<void>("open_folder", { path }),
+  openDownloadFolder: (id: string) => invoke<void>("open_download_folder", { id }),
   getDefaultFolder: () => invoke<string | null>("get_default_folder"),
   setDefaultFolder: (dir: string | null) => invoke<void>("set_default_folder", { dir }),
   bridgeToken: () => invoke<string>("get_bridge_token"),

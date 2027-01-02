@@ -1,4 +1,4 @@
-use std::{collections::{BTreeMap, HashMap}, path::{Path, PathBuf}, process::Stdio, time::{Duration, Instant}};
+use std::{collections::{BTreeMap, HashMap, VecDeque}, path::{Path, PathBuf}, process::Stdio, time::{Duration, Instant}};
 use reqwest::Url;
 use serde::Serialize;
 use serde_json::Value;
@@ -91,7 +91,7 @@ fn search_paths() -> Vec<PathBuf> {
     paths
 }
 
-fn find(name: &str) -> Result<PathBuf> {
+pub fn find(name: &str) -> Result<PathBuf> {
     let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
     search_paths().into_iter().map(|d| d.join(&file)).find(|p| p.is_file()).ok_or_else(|| {
         let hint = if cfg!(windows) {
@@ -161,24 +161,12 @@ pub async fn fetch_media_info(
         return Ok(None);
     }
 
-    let tools = crate::dependencies::ensure_dependencies(&app).await?;
-
-    let ytdlp = tools.ytdlp;
-    let ffmpeg = tools.ffmpeg;
-    let deno = tools.deno;
-
-    let mut cmd = command(&ytdlp);
-
-    cmd.arg("--ffmpeg-location")
-    .arg(ffmpeg.parent().unwrap());
-
-cmd.arg("--js-runtimes")
-    .arg(format!("deno:{}", deno.display()));
-
-    cmd.args(crate::request_context::ytdlp_args(&url))
+    let tools = crate::tools::resolve(&app).await?;
+    let mut cmd = command(&tools.ytdlp);
+    cmd.arg("--ffmpeg-location").arg(tools.ffmpeg.parent().unwrap_or(&tools.ffmpeg))
+        .arg("--js-runtimes").arg(format!("deno:{}", tools.deno.display()))
+        .args(crate::request_context::ytdlp_args(&url))
         .args(["-J", "--", &url]);
-    let mut cmd = command(&ytdlp);
-    cmd.args(crate::request_context::ytdlp_args(&url)).args(["-J", "--", &url]);
     let out = tokio::time::timeout(Duration::from_secs(60), cmd.output())
         .await
         .map_err(|_| Error::Msg("Timed out reading video details".into()))??;
@@ -284,10 +272,32 @@ fn forward(source: impl AsyncRead + Unpin + Send + 'static, tx: mpsc::Sender<Str
     });
 }
 
+const LOG_LINES: usize = 200;
+
+fn keep(log: &mut VecDeque<String>, line: String) {
+    if log.len() >= LOG_LINES {
+        log.pop_front();
+    }
+    log.push_back(line);
+}
+
+/// Removes URL queries and credentials, which can carry tokens.
+fn redact(line: &str) -> String {
+    line.split(' ')
+        .map(|word| {
+            let Some((head, rest)) = word.split_once("://") else { return word.to_string() };
+            let rest = rest.split(['?', '#']).next().unwrap_or("");
+            let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+            format!("{head}://{}{path}", host.rsplit('@').next().unwrap_or(""))
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Same contract as the HTTP engine: Ok(true) completed, Ok(false) stopped.
 pub async fn run(app: &AppHandle, rec: &mut Record, token: &CancellationToken) -> Result<bool> {
     let state = app.state::<AppState>();
-    let tools = crate::dependencies::ensure_dependencies(app).await?;
+    let tools = crate::tools::resolve(app).await?;
 
 let ytdlp = tools.ytdlp;
 let ffmpeg = tools.ffmpeg;
@@ -307,8 +317,6 @@ let deno = tools.deno;
     let ffmpeg_dir = ffmpeg.parent().unwrap_or(&ffmpeg);
     cmd.arg("--ffmpeg-location").arg(ffmpeg_dir).arg("-P").arg(&out)
         .arg("-P").arg(format!("temp:{}", temp.display()));
-        cmd.arg("--js-runtimes")
-    .arg(format!("deno:{}", deno.display()));
     if prefs.speed_limit_kbps > 0 {
         cmd.arg("--limit-rate").arg(format!("{}K", prefs.speed_limit_kbps));
     }
@@ -345,6 +353,7 @@ let deno = tools.deno;
     let estimate = rec.size;
     let mut streams: HashMap<String, (i64, i64)> = HashMap::new();
     let (mut file, mut error, mut last) = (None, None, Instant::now());
+    let mut log = VecDeque::with_capacity(LOG_LINES);
     rec.connections = 1;
     loop {
         let line = tokio::select! {
@@ -359,6 +368,8 @@ let deno = tools.deno;
         if let Some(path) = line.strip_prefix("NXFILE|") {
             file = Some(PathBuf::from(path));
         } else if line.starts_with("ERROR:") {
+            let line = redact(&line);
+            keep(&mut log, line.clone());
             error = Some(line);
         } else if let Some(data) = line.strip_prefix("NX|") {
             let p: Vec<&str> = data.split('|').collect();
@@ -381,6 +392,8 @@ let deno = tools.deno;
                 let _ = state.db.save(rec);
                 emit(app, rec);
             }
+        } else if !line.is_empty() {
+            keep(&mut log, redact(&line));
         }
     }
     let status = child.wait().await?;
@@ -388,8 +401,19 @@ let deno = tools.deno;
     if token.is_cancelled() {
         return Ok(false);
     }
-    let Some(path) = file.filter(|p| status.success() && p.is_file()) else {
-        return Err(Error::Msg(error.unwrap_or_else(|| "yt-dlp did not produce a file".into())));
+    let path = match file.filter(|p| status.success() && p.is_file()) {
+        Some(path) => path,
+        // yt-dlp failed: finish from the downloaded parts if they are complete.
+        None => match crate::remux::recover(&ffmpeg, rec, &temp, &out, token, error).await {
+            Ok(path) => path,
+            Err(_) if token.is_cancelled() => return Ok(false),
+            Err(e) => {
+                let log: Vec<String> = log.into_iter().collect();
+                state.db.set_failure(&rec.id, &e.to_string(), &temp.to_string_lossy(),
+                    &out.to_string_lossy(), &log.join("\n"))?;
+                return Err(e);
+            }
+        },
     };
     rec.name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
     rec.size = std::fs::metadata(&path)?.len() as i64;
