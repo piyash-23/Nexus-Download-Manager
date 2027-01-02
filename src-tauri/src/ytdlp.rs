@@ -77,7 +77,8 @@ fn formats(json: &Value) -> Vec<Choice> {
     let all = json["formats"].as_array().map(Vec::as_slice).unwrap_or_default();
     let size = |f: &Value| f["filesize"].as_f64().or_else(|| f["filesize_approx"].as_f64()).map(|n| n as i64);
     let audio = all.iter().filter(|f| f["vcodec"] == "none").filter_map(size).max().unwrap_or(0);
-    let mut best = BTreeMap::new();
+    let mut best: BTreeMap<(u64, bool), ((u8, bool, i64), Choice)> = BTreeMap::new();
+
     for f in all {
         let (Some(id), Some(height)) = (f["format_id"].as_str(), f["height"].as_u64()) else { continue };
         let id_lower = id.to_ascii_lowercase();
@@ -91,20 +92,28 @@ fn formats(json: &Value) -> Vec<Choice> {
         {
             continue;
         }
-        if f["vcodec"] == "none" || f["ext"] == "mhtml" || id.contains("_TPL_") {
-    continue;
-}
-        let tier = media::tier(f["width"].as_u64().unwrap_or(0), height);
+
+        let width = f["width"].as_u64().unwrap_or(0);
+        let tier = media::tier(width, height).max(height);
         let fps = f["fps"].as_f64().unwrap_or(0.0).round() as u64;
-        let score = (f["vcodec"].as_str().is_some_and(|c| c.starts_with("avc")), f["ext"] == "mp4",
-            f["tbr"].as_f64().unwrap_or(0.0) as i64);
+        let vcodec = f["vcodec"].as_str().unwrap_or("");
+        let codec_rank = if vcodec.starts_with("av01") || vcodec.starts_with("vp09") || vcodec.starts_with("vp9") {
+            2
+        } else if vcodec.starts_with("avc") || vcodec.starts_with("h264") {
+            1
+        } else {
+            0
+        };
+        let score = (codec_rank, f["ext"] == "mp4", f["tbr"].as_f64().unwrap_or(0.0) as i64);
         let key = (tier, fps > 30);
+
         if best.get(&key).map_or(true, |(s, _)| score > *s) {
             let extra = if f["acodec"] == "none" { audio } else { 0 };
             let label = if fps > 30 { format!("{tier}p{fps}") } else { format!("{tier}p") };
             best.insert(key, (score, choice(id, label, size(f).map(|s| s + extra))));
         }
     }
+
     let mut list: Vec<Choice> = best.into_values().rev().map(|(_, c)| c).collect();
     if list.is_empty() {
         list.push(choice("best", "Best available", None));

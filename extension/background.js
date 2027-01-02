@@ -85,8 +85,22 @@ const MENUS = [
   ["page", "Send page video to Nexus", "page"], ["scan", "Scan page for downloads", "page"],
 ];
 
-chrome.runtime.onInstalled.addListener(() => chrome.contextMenus.removeAll(() =>
-  MENUS.forEach(([id, title, context]) => chrome.contextMenus.create({ id, title, contexts: [context] }))));
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.removeAll(() => {
+    if (chrome.runtime.lastError) {
+      console.error("Context menu error:", chrome.runtime.lastError.message);
+      return;
+    }
+
+    MENUS.forEach(([id, title, context]) => {
+      chrome.contextMenus.create({
+        id,
+        title,
+        contexts: [context]
+      });
+    });
+  });
+});
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "scan") {
@@ -118,7 +132,9 @@ async function sendMany(items) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+ if (!sender.tab && !sender.url?.startsWith(chrome.runtime.getURL(""))) {
+  return;
+}
   if (msg.type !== "send" && msg.type !== "sendMany") return;
   (msg.type === "send" ? send(msg.item) : sendMany(msg.items)).then(reply);
   return true;
