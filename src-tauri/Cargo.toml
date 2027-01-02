@@ -33,8 +33,11 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 sha2 = "0.10"
 fs2 = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+aes = "0.8"
+cbc = "0.1"
 
 [profile.release]
 lto = true
 codegen-units = 1
 strip = true
+

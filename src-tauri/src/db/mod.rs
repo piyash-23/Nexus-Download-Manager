@@ -192,4 +192,31 @@ impl Db {
         self.0.lock().unwrap().execute("DELETE FROM downloads WHERE id=?1", [id])?;
         Ok(())
     }
+    pub fn set_media_options(&self, id: &str, json: &str) -> Result<()> {
+    let conn = self.0.lock().unwrap();
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS media_options (id TEXT PRIMARY KEY, options_json TEXT NOT NULL)",
+        [],
+    )?;
+    conn.execute(
+        "INSERT INTO media_options (id, options_json) VALUES (?1, ?2)
+         ON CONFLICT(id) DO UPDATE SET options_json = excluded.options_json",
+        params![id, json],
+    )?;
+    Ok(())
+}
+
+pub fn media_options(&self, id: &str) -> Result<Option<String>> {
+    let conn = self.0.lock().unwrap();
+    let mut stmt = match conn.prepare("SELECT options_json FROM media_options WHERE id = ?1") {
+        Ok(s) => s,
+        Err(_) => return Ok(None),
+    };
+    let mut rows = stmt.query(params![id])?;
+    if let Some(row) = rows.next()? {
+        Ok(Some(row.get(0)?))
+    } else {
+        Ok(None)
+    }
+}
 }

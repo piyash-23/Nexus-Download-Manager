@@ -71,3 +71,8 @@ pub fn apply(url: &Url, request: RequestBuilder) -> RequestBuilder {
         _ => request,
     }
 }
+
+pub fn apply_public(origin: &Url, builder: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+    let _ = origin;
+    builder
+}

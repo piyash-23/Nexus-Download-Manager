@@ -20,6 +20,7 @@ mod tools;
 mod limits;
 mod native;
 pub use native::run_host as native_host;
+pub mod ytdlp;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -73,8 +74,12 @@ pub fn run() {
             engine::media::fetch_media_info,
             engine::media::start_media_download,
             dependency_commands::get_dependency_status,
-dependency_commands::install_dependencies,
-dependency_commands::update_dependencies,
+            dependency_commands::install_dependencies,
+            dependency_commands::update_dependencies,
+            ytdlp::inspect_media,
+            ytdlp::queue_media,
+            ytdlp::check_ytdlp_update,
+            ytdlp::update_ytdlp,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Nexus Downloader")

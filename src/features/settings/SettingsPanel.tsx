@@ -3,6 +3,7 @@ import FolderField from "../../components/ui/FolderField";
 import { ipc } from "../../lib/ipc";
 import Extras from "./Extras";
 import ToolSettings from "./ToolSettings";
+import  YtdlpUpdate  from "./YtdlpUpdate";
 
 export default function SettingsPanel() {
   const [dir, setDir] = useState("");

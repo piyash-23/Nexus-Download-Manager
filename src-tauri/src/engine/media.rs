@@ -103,7 +103,7 @@ pub fn find(name: &str) -> Result<PathBuf> {
     })
 }
 
-fn command(program: &Path) -> Command {
+pub(crate) fn command(program: &Path) -> Command {
     let mut c = Command::new(program);
     if let Ok(path) = std::env::join_paths(search_paths()) {
         c.env("PATH", path);
@@ -143,7 +143,7 @@ fn size_of(f: &Value) -> Option<i64> {
 }
 
 /// Standard label, also right for widescreen (1920x800) and vertical video.
-fn tier(width: u64, height: u64) -> u64 {
+pub(crate)fn tier(width: u64, height: u64) -> u64 {
     let short = if width > 0 { width.min(height) } else { height };
     let quality = short.max(width.max(height) * 9 / 16);
     [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
