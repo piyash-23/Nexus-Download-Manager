@@ -80,9 +80,20 @@ fn formats(json: &Value) -> Vec<Choice> {
     let mut best = BTreeMap::new();
     for f in all {
         let (Some(id), Some(height)) = (f["format_id"].as_str(), f["height"].as_u64()) else { continue };
-        if f["vcodec"] == "none" || f["ext"] == "mhtml" {
+        let id_lower = id.to_ascii_lowercase();
+        if f["vcodec"] == "none"
+            || f["ext"] == "mhtml"
+            || id_lower.contains("_tpl_")
+            || id_lower.contains("template")
+            || id_lower.contains(".av1.")
+            || id.contains('{')
+            || id.contains('}')
+        {
             continue;
         }
+        if f["vcodec"] == "none" || f["ext"] == "mhtml" || id.contains("_TPL_") {
+    continue;
+}
         let tier = media::tier(f["width"].as_u64().unwrap_or(0), height);
         let fps = f["fps"].as_f64().unwrap_or(0.0).round() as u64;
         let score = (f["vcodec"].as_str().is_some_and(|c| c.starts_with("avc")), f["ext"] == "mp4",
@@ -231,22 +242,62 @@ pub fn queue_media(app: AppHandle, state: State<AppState>, items: Vec<Item>, for
     Ok(added)
 }
 
+fn is_bad_format(format: &str) -> bool {
+    let trimmed = format.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    trimmed.is_empty()
+        || lower == "best"
+        || lower.contains("_tpl_")
+        || lower.contains("template")
+        || lower.contains(".av1.")
+        || trimmed.contains('{')
+        || trimmed.contains('}')
+}
+
 pub fn apply(state: &AppState, rec: &Record, cmd: &mut Command) -> Result<()> {
-    let options: MediaOptions = state.db.media_options(&rec.id)?
-        .and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default();
-    let format = rec.format.as_deref().unwrap_or("");
-    if let Some(res) = format.strip_prefix('h').filter(|r| r.parse::<u32>().is_ok()) {
+    let options: MediaOptions = state
+        .db
+        .media_options(&rec.id)?
+        .as_deref()
+        .and_then(|j| serde_json::from_str(j).ok())
+        .unwrap_or_default();
+
+    let format = rec.format.as_deref().unwrap_or("").trim();
+
+    if format.starts_with("hls:") {
+        return Ok(());
+    }
+
+    if format == "mp3" {
+        cmd.args(["-x", "--audio-format", "mp3", "--audio-quality", "0"]);
+    } else if is_bad_format(format) {
+        cmd.args(["-f", "bv*+ba/b/best"]);
+    } else if let Some(res) = format.strip_prefix('h').filter(|r| r.parse::<u32>().is_ok()) {
         cmd.args(["-f", "bv*+ba/b", "-S", &format!("res:{res}")]);
+    } else {
+        // Generic/non-YouTube সাইটে নির্দিষ্ট format ID ফেইল করলে fallback দেয়
+        cmd.args(["-f", &format!("{format}/bv*+ba/b/best")]);
     }
+
     if format != "mp3" && !options.subtitles.is_empty() {
-        cmd.args(["--write-subs", "--write-auto-subs", "--sub-langs", &options.subtitles.join(","),
-            "--convert-subs", "srt", "--embed-subs"]);
+        cmd.args([
+            "--write-subs",
+            "--write-auto-subs",
+            "--sub-langs",
+            &options.subtitles.join(","),
+            "--convert-subs",
+            "srt",
+            "--embed-subs",
+        ]);
     }
+
     if options.embed_thumbnail {
         cmd.args(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
     }
+
     Ok(())
 }
+
 
 #[derive(Serialize)]
 pub struct Update {

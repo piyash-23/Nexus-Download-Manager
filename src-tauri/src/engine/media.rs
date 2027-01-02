@@ -143,7 +143,7 @@ fn size_of(f: &Value) -> Option<i64> {
 }
 
 /// Standard label, also right for widescreen (1920x800) and vertical video.
-pub(crate)fn tier(width: u64, height: u64) -> u64 {
+pub(crate) fn tier(width: u64, height: u64) -> u64 {
     let short = if width > 0 { width.min(height) } else { height };
     let quality = short.max(width.max(height) * 9 / 16);
     [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
@@ -186,7 +186,15 @@ pub async fn fetch_media_info(
     let mut by_height = BTreeMap::new();
     for f in &all {
         let (Some(id), Some(height)) = (f["format_id"].as_str(), f["height"].as_u64()) else { continue };
-        if f["vcodec"] == "none" || f["ext"] == "mhtml" {
+       let id_lower = id.to_ascii_lowercase();
+        if f["vcodec"] == "none"
+            || f["ext"] == "mhtml"
+            || id_lower.contains("_tpl_")
+            || id_lower.contains("template")
+            || id_lower.contains(".av1.")
+            || id.contains('{')
+            || id.contains('}')
+        {
             continue;
         }
         let tier = tier(f["width"].as_u64().unwrap_or(0), height);
@@ -329,10 +337,22 @@ let deno = tools.deno;
     if format == "mp3" {
         cmd.args(["-f", "bestaudio/best", "-x", "--audio-format", "mp3"]);
     } else {
-        let selector = if format == "best" {
-            "bestvideo+bestaudio/best".to_string()
+        let lower = format.to_ascii_lowercase();
+        let is_bad = format.is_empty()
+            || lower == "best"
+            || lower.contains("_tpl_")
+            || lower.contains("template")
+            || lower.contains(".av1.")
+            || format.contains('{')
+            || format.contains('}');
+
+        let selector = if is_bad {
+            "bv*+ba/b/best".to_string()
+        } else if let Some(res) = format.strip_prefix('h').filter(|r| r.parse::<u32>().is_ok()) {
+            cmd.args(["-S", &format!("res:{res}")]);
+            "bv*+ba/b/best".to_string()
         } else {
-            format!("{format}+bestaudio[ext=m4a]/{format}+bestaudio/{format}")
+            format!("{format}+bestaudio[ext=m4a]/{format}+bestaudio/{format}/bv*+ba/b/best")
         };
         cmd.args(["-f", &selector, "--merge-output-format", "mp4", "--remux-video", "mp4"]);
     }

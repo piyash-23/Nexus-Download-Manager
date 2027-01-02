@@ -171,13 +171,18 @@ function MainApp() {
         />
       )}
 
-      {adding && (
+     {adding && (
         <AddUrlModal
           key={link}
           initialUrl={link}
           onClose={handleCloseModal}
           onAdd={(u, c, h, f, m) => {
             add(u, c, h, f, m).then((id) => id && setSelected(id));
+            setView("all");
+            setQuery("");
+          }}
+          onQueued={(ids) => {
+            if (ids[0]) setSelected(ids[0]);
             setView("all");
             setQuery("");
           }}
