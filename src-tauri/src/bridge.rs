@@ -69,7 +69,7 @@ fn accept(app: &AppHandle, token: &str, request: &mut Request) -> std::result::R
         request.headers().iter().find(|h| h.field.equiv(name)).map(|h| h.value.as_str().to_string())
     };
     if header("Host").as_deref() != Some(ADDR)
-        || header("Origin").is_some_and(|o| !o.starts_with("chrome-extension://"))
+        || header("Origin").is_some_and(|o| !o.starts_with("chrome-extension://") && !o.starts_with("moz-extension://"))
     {
         return Err((403, "Origin not allowed"));
     }

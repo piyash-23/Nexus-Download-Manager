@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import FolderField from "../../components/ui/FolderField";
 import { categories } from "../../components/layout/Sidebar";
 
-type Prefs = { speedLimitKbps: number; clipboard: boolean; proxy: string; dirs: Record<string, string> };
+type Prefs = { speedLimitKbps: number; clipboard: boolean; proxy: string; dirs: Record<string, string>; maxActive: number };
 const field = "w-full rounded border border-line bg-base px-3 py-1.5";
 
 export default function Extras() {
@@ -17,6 +17,10 @@ export default function Extras() {
       <label className="block">Speed limit KB/s (0 = unlimited)
         <input type="number" min={0} className={field} value={p.speedLimitKbps}
           onChange={(e) => set({ speedLimitKbps: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
+      </label>
+      <label className="block">Downloads at the same time (1 to 10)
+        <input type="number" min={1} max={10} className={field} value={p.maxActive || 3}
+          onChange={(e) => set({ maxActive: Math.min(10, Math.max(1, Math.floor(Number(e.target.value) || 1))) })} />
       </label>
       <label className="flex gap-2">
         <input type="checkbox" checked={p.clipboard} onChange={(e) => set({ clipboard: e.target.checked })} />Monitor clipboard

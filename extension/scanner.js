@@ -29,6 +29,20 @@
     return best;
   }
 
+  /** Title, length, size and poster, when the player has loaded them. */
+  function describe(el) {
+    const media = el.closest("video, audio");
+    if (!media) return {};
+    const poster = media.getAttribute("poster");
+    const found = {
+      title: NexusClassify.title(document, media),
+      duration: Number.isFinite(media.duration) ? Math.round(media.duration) : 0,
+      width: media.videoWidth, height: media.videoHeight,
+      thumbnail: poster ? NexusClassify.parse(poster, media.baseURI)?.href : null,
+    };
+    return Object.fromEntries(Object.entries(found).filter(([, v]) => v));
+  }
+
   function add(el, raw, hint, extra = {}) {
     if (!raw || items.size >= LIMIT) return;
     if (raw.startsWith("blob:")) { streams++; return; }
@@ -41,7 +55,9 @@
     const category = NexusClassify.category(url, { filename, hint: guess, download });
     if (!category) return;
     const id = NexusClassify.key(url);
-    if (!items.has(id)) items.set(id, { url: url.href, category, filename: filename || null });
+    const known = items.get(id);
+    const meta = category === "Videos" || category === "Audio" ? describe(el) : {};
+    items.set(id, { url: url.href, category, filename: filename || null, ...known, ...meta });
   }
 
   const mime = (type = "") => ({ image: "Images", video: "Videos", audio: "Audio" })[type?.split("/")[0]] ?? null;

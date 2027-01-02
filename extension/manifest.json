@@ -1,12 +1,47 @@
 {
   "manifest_version": 3,
   "name": "Nexus Downloader",
-  "version": "1.8.0",
-  "permissions": ["contextMenus", "storage", "activeTab", "webRequest", "downloads"],
-  "host_permissions": ["http://*/*", "https://*/*"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [
-    { "matches": ["http://*/*", "https://*/*"], "js": ["classify.js", "scanner.js", "content.js", "overlay.js"], "all_frames": true, "run_at": "document_start", "match_about_blank": false }
+  "version": "2.0.0",
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "activeTab",
+    "webRequest",
+    "downloads",
+    "nativeMessaging",
+    "alarms",
+    "notifications"
   ],
-  "action": { "default_title": "Send to Nexus Downloader", "default_popup": "popup.html" }
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "classify.js",
+        "scanner.js",
+        "content.js",
+        "overlay.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "match_about_blank": false
+    }
+  ],
+  "action": {
+    "default_title": "Send to Nexus Downloader",
+    "default_popup": "popup.html"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArwoxSto4eprKfuVRbK23lQPNFU4cfQUabCBW1wcM+6Pq38D5tzCtpXY+Tq36cYzULqM+S6PRMi2x6pjVMlhYFaG4GPb9W7RWUTlnfDQQd4We9wj6jUaSHiFxfZOIFAZ3oYz5Raxyi2VoyXTRQSqvWc0tGn8dmIofCOLyZxbFpCGqvSvmZhLkOU0QbR/ZgSO5nGmmNeRM7pFUJqVuISF5u+9Fu8xLLOhDmnq4J7Yz+i1yfyksLur98cFXxwJ7IpK2qfv9dCgl0zS62YNTmCRlzkAX1mL8Ym/vNorzN/VYEaRkqE6xBoY+dilXF7g97km5RzNedrLGCfHJ70knttDEpwIDAQAB",
+  "icons": {
+    "48": "icon.png"
+  }
 }

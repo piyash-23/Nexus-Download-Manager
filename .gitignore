@@ -47,3 +47,4 @@ src-tauri/WixTools/
 
 # Sidecars / bundled binaries (if placed locally)
 src-tauri/binaries/
+dist-firefox/

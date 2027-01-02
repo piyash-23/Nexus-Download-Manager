@@ -1,6 +1,7 @@
 import ProgressBar from "../../components/ui/ProgressBar";
 import { bytes, eta, percent, speed } from "../../lib/format";
 import type { Download } from "../../types/download";
+import DownloadOptions from "./DownloadOptions";
 import FailurePanel from "./FailurePanel";
 import SpeedGraph from "./SpeedGraph";
 
@@ -17,6 +18,7 @@ export default function DetailsPanel({ item, onClose }: { item: Download; onClos
         <button onClick={onClose} className="text-mute hover:text-ink">Close</button>
       </div>
       <ProgressBar value={percent(item)} status={item.status} segments={8} tall />
+      {item.status !== "completed" && <DownloadOptions id={item.id} />}
       {item.status === "failed" && <FailurePanel item={item} />}
       <div className="mt-3 grid grid-cols-[1fr_16rem] gap-4">
         <dl className="m-0 grid grid-cols-[7rem_1fr] content-start gap-y-1">

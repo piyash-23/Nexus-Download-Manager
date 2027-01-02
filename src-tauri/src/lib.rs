@@ -17,6 +17,9 @@ mod dependencies;
 mod dependency_commands;
 mod remux;
 mod tools;
+mod limits;
+mod native;
+pub use native::run_host as native_host;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -36,8 +39,12 @@ pub fn run() {
             let root = app.path().download_dir()?;
             std::fs::create_dir_all(&root)?;
             app.manage(state::AppState::new(&data.join("nexus.db"), root)?);
+            limits::clean_orphans(&app.state::<state::AppState>());
             queue::pump(app.handle());
             bridge::start(app.handle().clone(), &data)?;
+            if let Err(e) = native::register(app.handle()) {
+                eprintln!("Native messaging not registered: {e}");
+            }
             extras::setup(app)?;
             Ok(())
         })
@@ -59,6 +66,8 @@ pub fn run() {
             remux::retry_remux,
             tools::get_tool_status,
             tools::set_tool_paths,
+            limits::get_download_options,
+            limits::set_download_options,
             commands::get_default_folder,
             commands::set_default_folder,
             engine::media::fetch_media_info,

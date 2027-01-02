@@ -307,6 +307,7 @@ let deno = tools.deno;
     let prefs = crate::extras::load(&state.db);
     let temp = temp_dir(&state, rec);
     std::fs::create_dir_all(&out)?;
+    crate::limits::check_space(&out, rec.size)?;
 
     let mut cmd = command(&ytdlp);
     cmd.arg("--js-runtimes")
@@ -317,8 +318,10 @@ let deno = tools.deno;
     let ffmpeg_dir = ffmpeg.parent().unwrap_or(&ffmpeg);
     cmd.arg("--ffmpeg-location").arg(ffmpeg_dir).arg("-P").arg(&out)
         .arg("-P").arg(format!("temp:{}", temp.display()));
-    if prefs.speed_limit_kbps > 0 {
-        cmd.arg("--limit-rate").arg(format!("{}K", prefs.speed_limit_kbps));
+    let own = state.db.options(&rec.id)?.limit_kbps;
+    // The lower of the global and per-download limits; 0 means none.
+    if let Some(limit) = [prefs.speed_limit_kbps, own].into_iter().filter(|l| *l > 0).min() {
+        cmd.arg("--limit-rate").arg(format!("{limit}K"));
     }
     if !prefs.proxy.trim().is_empty() {
         cmd.arg("--proxy").arg(prefs.proxy.trim());

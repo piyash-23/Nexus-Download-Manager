@@ -1,4 +1,5 @@
-importScripts("classify.js", "capture.js", "monitor.js");
+// Firefox lists these in its manifest instead.
+if (typeof importScripts === "function") importScripts("classify.js", "connect.js", "capture.js", "monitor.js");
 
 const SITES = ["youtube.com", "youtu.be", "facebook.com", "fb.watch", "instagram.com", "tiktok.com",
   "x.com", "twitter.com", "vimeo.com", "dailymotion.com", "twitch.tv"];
@@ -29,11 +30,10 @@ async function local(url, tabId, frameId, title) {
 async function send(item) {
   if (!web(item.url)) return "No downloadable http link here";
   if (item.kind === "page" && !mediaSite(item.url)) return "This is a web page, not a file. Use Scan page";
-  const { token = "" } = await chrome.storage.local.get("token");
   try {
-    const res = await fetch("http://127.0.0.1:48921/add", {
+    const res = await bridge("/add", {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         url: item.url, kind: item.kind,
         referrer: web(item.referrer) && item.referrer.length <= 8192 ? item.referrer : null,
@@ -46,7 +46,11 @@ async function send(item) {
     const { error } = await res.json().catch(() => ({}));
     return error ?? `Rejected (${res.status})`;
   } catch {
-    return "Nexus Downloader is not running";
+    // Links the person chose wait for the app. Automatic captures are dropped.
+    if (item.auto) return "Nexus Downloader is not running";
+    await enqueue(item);
+    if (!item.queued) offlineNotice();
+    return "Nexus is not running. The link will be sent when it opens";
   }
 }
 
@@ -106,7 +110,7 @@ async function sendMany(items) {
   for (const item of items.slice(0, 20)) {
     last = await send(item);
     if (last === "Sent") sent++;
-    else if (/running|token/i.test(last)) break;
+    else if (/token/i.test(last)) break;
   }
   const result = sent === items.length ? "Sent" : `Sent ${sent} of ${items.length}. ${last === "Sent" ? "" : last}`;
   await report(result);
@@ -134,7 +138,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (async () => {
     if (msg.type === "overlayConfig") {
       const s = await settings();
-      return reply({ enabled: s.mode !== "off" && s.overlay && !ignored(sender.tab.url, s.ignore) });
+      return reply({ enabled: s.mode !== "off" && s.overlay && !excluded(sender.tab.url, s) });
     }
     const target = await overlayTarget(msg.src, sender.tab.url, sender.tab.id);
     if (!target) return reply("No stream found. Play the video first");

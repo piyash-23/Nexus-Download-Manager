@@ -8,7 +8,7 @@ use crate::{db::{Db, Record}, engine::media, error::Result, state::AppState, uti
 
 #[derive(Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase", default)]
-pub struct Prefs { pub speed_limit_kbps: u64, pub clipboard: bool, pub proxy: String, pub dirs: HashMap<String, String> }
+pub struct Prefs { pub speed_limit_kbps: u64, pub clipboard: bool, pub proxy: String, pub dirs: HashMap<String, String>, pub max_active: u32 }
 
 static RATE: AtomicU64 = AtomicU64::new(0);
 static NEXT: Mutex<Option<Instant>> = Mutex::new(None);
@@ -40,12 +40,13 @@ pub fn folder(state: &AppState, rec: &Record) -> PathBuf {
 pub fn get_prefs(state: State<AppState>) -> Prefs { load(&state.db) }
 
 #[tauri::command]
-pub fn set_prefs(state: State<AppState>, prefs: Prefs) -> Result<()> {
+pub fn set_prefs(app: AppHandle, state: State<AppState>, prefs: Prefs) -> Result<()> {
     for d in prefs.dirs.values().filter(|d| !d.is_empty()) { std::fs::create_dir_all(d)?; }
     if !prefs.proxy.trim().is_empty() { reqwest::Proxy::all(prefs.proxy.trim())?; }
     state.db.set_kv("app", &serde_json::to_string(&prefs).unwrap_or_default())?;
     RATE.store(prefs.speed_limit_kbps, Relaxed);
     *NEXT.lock().unwrap() = None;
+    crate::queue::pump(&app);
     Ok(())
 }
 

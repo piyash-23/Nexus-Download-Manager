@@ -31,6 +31,7 @@ async fn download(app: &AppHandle, state: &AppState, rec: &mut Record, token: &C
     let url = Url::parse(&rec.url).map_err(|e| Error::Msg(e.to_string()))?;
     let part = state.part(&rec.id, rec.dir.as_deref());
     let mut segments = state.db.segments(&rec.id)?;
+    crate::limits::set_rate(&rec.id, state.db.options(&rec.id)?.limit_kbps);
 
     // Keep saved segments only if they are resumable and the temp file exists.
     if segments.is_empty() || rec.validator.is_none() || !part.exists() {
@@ -48,7 +49,10 @@ async fn download(app: &AppHandle, state: &AppState, rec: &mut Record, token: &C
             rec.category = c.into();
         }
         rec.path = folder(state, rec).join(&info.name).to_string_lossy().into_owned();
+        let info_size = info.size;
         (rec.name, rec.size, rec.content_type, rec.validator) = (info.name, info.size, info.content_type, info.validator);
+        crate::limits::check_space(part.parent().unwrap_or(&state.root), info_size)?;
+        crate::limits::check_space(&folder(state, rec), info_size)?;
         let file = fs::File::create(&part).await?;
         segments = if rec.validator.is_some() && rec.size > 0 {
             file.set_len(rec.size as u64).await?;
@@ -201,7 +205,8 @@ async fn fetch(client: &Client, url: &Url, part: &Path, seg: &Segment, done: &At
         file.write_all(&chunk[..take]).await?;
         file.flush().await?; // count only bytes handed to the OS
         done.fetch_add(take as i64, SeqCst);
-         crate::extras::throttle(take).await;
+        crate::extras::throttle(take).await;
+        crate::limits::throttle(part, take).await;
     }
     let complete = if ranged { done.load(SeqCst) > seg.end - seg.start } else { size == 0 || done.load(SeqCst) == size };
     complete.then_some(()).ok_or_else(|| Error::Transient("Connection closed early".into()))

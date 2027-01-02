@@ -21,6 +21,11 @@
 <label><input id="all" type="checkbox"> Select all shown</label>
 <div id="list"></div>
 <button id="selected" class="wide primary" disabled>Download selected</button>
+<details id="history">
+  <summary>History</summary>
+  <div id="past"></div>
+  <button id="clear" class="wide">Clear history</button>
+</details>
 <details id="settings">
   <summary>Settings</summary>
   <div class="bar"><span>Interception</span><select id="mode"><option value="ask">Ask</option><option value="auto">Auto-send downloads</option><option value="off">Off</option></select></div>
@@ -30,6 +35,7 @@
   <p>Capture these types</p>
   <div id="types"></div>
   <textarea id="ignore" rows="2" placeholder="Ignored domains, one per line"></textarea>
+  <textarea id="allow" rows="2" placeholder="Only capture on these domains (empty means all)"></textarea>
   <input id="token" type="password" placeholder="Paste token from Nexus Settings">
 </details>
 <script src="classify.js"></script>

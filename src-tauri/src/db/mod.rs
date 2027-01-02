@@ -35,6 +35,13 @@ pub struct Failure {
     pub log: String,
 }
 
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Options {
+    pub priority: i64,
+    pub limit_kbps: u64,
+}
+
 #[derive(Clone)]
 pub struct Segment {
     pub start: i64,
@@ -84,6 +91,7 @@ impl Db {
         let _ = c.execute("ALTER TABLE downloads ADD COLUMN format_id TEXT", []);
         c.execute_batch("CREATE TABLE IF NOT EXISTS failures(id TEXT PRIMARY KEY, error_reason TEXT NOT NULL,
             partial_path TEXT NOT NULL, output_path TEXT NOT NULL, log TEXT NOT NULL);")?;
+        c.execute_batch("CREATE TABLE IF NOT EXISTS options(id TEXT PRIMARY KEY, priority INTEGER NOT NULL, limit_kbps INTEGER NOT NULL);")?;
         Ok(Self(Mutex::new(c)))
     }
 
@@ -164,7 +172,22 @@ impl Db {
         }).optional()?)
     }
 
+    pub fn options(&self, id: &str) -> Result<Options> {
+        let c = self.0.lock().unwrap();
+        let found = c.query_row("SELECT priority,limit_kbps FROM options WHERE id=?1", [id], |r| {
+            Ok(Options { priority: r.get(0)?, limit_kbps: r.get::<_, i64>(1)?.max(0) as u64 })
+        }).optional()?;
+        Ok(found.unwrap_or_default())
+    }
+
+    pub fn set_options(&self, id: &str, priority: i64, limit_kbps: u64) -> Result<()> {
+        self.0.lock().unwrap().execute("INSERT OR REPLACE INTO options VALUES(?1,?2,?3)",
+            params![id, priority, limit_kbps as i64])?;
+        Ok(())
+    }
+
     pub fn delete(&self, id: &str) -> Result<()> {
+        self.0.lock().unwrap().execute("DELETE FROM options WHERE id=?1", [id])?;
         self.0.lock().unwrap().execute("DELETE FROM failures WHERE id=?1", [id])?;
         self.0.lock().unwrap().execute("DELETE FROM downloads WHERE id=?1", [id])?;
         Ok(())

@@ -3,18 +3,21 @@ use tokio_util::sync::CancellationToken;
 use crate::{engine::{self, media}, state::AppState};
 use tauri_plugin_notification::NotificationExt;
 
-const MAX_ACTIVE: usize = 3;
-
-/// Starts the oldest queued downloads while slots are free.
+/// Starts queued downloads, highest priority first, then oldest.
 pub fn pump(app: &AppHandle) {
     let state = app.state::<AppState>();
     let mut active = state.active.lock().unwrap();
     let Ok(records) = state.db.all() else { return };
-    for mut rec in records.into_iter().rev() {
-        if active.len() >= MAX_ACTIVE {
+    let max = crate::limits::max_active(&state.db);
+    let mut waiting: Vec<_> = records.into_iter().rev().filter(|r| r.status == "queued")
+        .map(|r| (state.db.options(&r.id).map_or(0, |o| o.priority), r))
+        .collect();
+    waiting.sort_by_key(|(priority, _)| -priority); // stable, so age order is kept
+    for (_, mut rec) in waiting {
+        if active.len() >= max {
             break;
         }
-        if rec.status != "queued" || active.contains_key(&rec.id) {
+        if active.contains_key(&rec.id) {
             continue;
         }
         rec.status = "downloading".into();
